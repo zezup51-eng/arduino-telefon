@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telefon Arama Arayüzü</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap" rel="stylesheet">
+  <style>
+:root{--ink:#f6f4ee;--muted:#aeb7c8;--mint:#97f3cf}
+*{box-sizing:border-box}
+body{margin:0;width:100%;min-height:calc(100 * min(var(--vh, 1vh), 1vh));font-family:"DM Sans",sans-serif;color:var(--ink)}
+.app-shell{width:100%;min-height:calc(100 * min(var(--vh, 1vh), 1vh));padding:1.5rem;display:flex;align-items:center;justify-content:center;position:relative;isolation:isolate;overflow:hidden}
+.app-shell:before,.app-shell:after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(9px);opacity:.58}
+.app-shell:before{width:30rem;height:30rem;background:#264b78;top:-14rem;right:-9rem}
+.app-shell:after{width:26rem;height:26rem;background:#235c55;bottom:-12rem;left:-12rem}
+.main-layout{width:100%;max-width:67rem;min-height:calc(100 * min(var(--vh, 1vh), 1vh) - 3rem);margin:auto;display:grid;grid-template-columns:minmax(0,30rem) minmax(17rem,23rem);gap:1.5rem;align-items:center;justify-content:center}
+.glass-panel{background:rgba(23,35,61,.78);border:1px solid rgba(255,255,255,.11);box-shadow:0 24px 60px rgba(5,12,28,.27);backdrop-filter:blur(18px)}
+.phone-frame{width:100%;padding:1.35rem 1.25rem 1.25rem;display:flex;flex-direction:column}
+.status-dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--mint);box-shadow:0 0 0 .28rem rgba(151,243,207,.12)}
+.number-display{min-height:5.8rem;letter-spacing:.04em;overflow-wrap:anywhere}
+.dial-key{aspect-ratio:1/.72;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);transition:transform .12s,background .12s}
+.dial-key:hover{background:rgba(151,243,207,.16)}.dial-key:active{transform:scale(.94)}
+.dial-subtext{color:#99a8be;font-size:.62rem;letter-spacing:.18em;min-height:.8rem}
+.call-button{background:#97f3cf;color:#102a35;box-shadow:0 12px 25px rgba(151,243,207,.22)}
+.end-button{background:#ff765f;color:#fff8f3}
+.directory-panel{width:100%;padding:1.35rem;border-radius:1.7rem}
+.directory-list{max-height:min(28rem,calc(100 * min(var(--vh, 1vh), 1vh) - 13rem));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(151,243,207,.42) rgba(255,255,255,.06);padding-right:.35rem}
+.directory-person{width:100%;border:1px solid transparent;background:rgba(255,255,255,.055);transition:transform .18s,background .18s,border-color .18s}
+.directory-person:hover{transform:translateX(.22rem);background:rgba(151,243,207,.11);border-color:rgba(151,243,207,.25)}
+.person-avatar{width:2.65rem;height:2.65rem;flex:none;display:grid;place-items:center;border-radius:1rem;font-weight:700;background:rgba(196,181,253,.16);color:#ddd6fe}
+.directory-person:nth-of-type(5n+1) .person-avatar{background:rgba(253,186,116,.18);color:#fed7aa}
+.directory-person:nth-of-type(5n+2) .person-avatar{background:rgba(125,211,252,.16);color:#bae6fd}
+.directory-person:nth-of-type(5n+3) .person-avatar{background:rgba(134,239,172,.16);color:#bbf7d0}
+.directory-person:nth-of-type(5n+4) .person-avatar{background:rgba(244,114,182,.16);color:#fbcfe8}
+.book-heading{margin:1.15rem 0 .55rem;color:#97f3cf;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.incoming-call{position:fixed;inset:0;z-index:20;display:flex;justify-content:center;background:linear-gradient(145deg,#080d28,#11112f 58%,#17143b);transition:opacity .22s,visibility .22s}
+.incoming-call.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.incoming-card{width:min(100%,25rem);height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(3.2rem,12%,5rem) 1.5rem 2.5rem;text-align:center;overflow-y:auto}
+.incoming-name{font-family:Fraunces,serif;font-size:clamp(1.45rem,5vw,2rem);line-height:1.2;overflow-wrap:anywhere;max-width:100%}
+.incoming-actions{display:grid;grid-template-columns:repeat(3,4.3rem);gap:1.1rem 1.35rem;margin-top:auto;padding-top:2rem}
+.incoming-keypad-panel{width:min(100%,16rem);margin-top:1.5rem;padding:1rem;border:1px solid rgba(255,255,255,.12);border-radius:1.25rem;background:rgba(255,255,255,.07)}
+.incoming-keypad-display{min-height:1.25rem;margin-bottom:.65rem;color:#d6d8df;font-size:.8rem;letter-spacing:.14em;text-align:center;overflow-wrap:anywhere}
+.incoming-keypad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem}
+.incoming-keypad-key{min-height:2.35rem;border:1px solid rgba(255,255,255,.1);border-radius:.7rem;background:rgba(255,255,255,.08);color:#f6f4ee;font-weight:600;transition:background .12s,transform .12s}
+.incoming-keypad-key:hover{background:rgba(151,243,207,.16)}.incoming-keypad-key:active{transform:scale(.95)}
+.incoming-action{width:4.3rem;height:4.3rem;border-radius:50%;background:#555b63;color:white;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:transform .15s}
+.incoming-action:hover{transform:translateY(-3px)}.incoming-action.is-active{background:#97f3cf!important;color:#102a35!important}
+.incoming-action-label{display:block;margin-top:.35rem;color:#d6d8df;font-size:.62rem;white-space:nowrap}
+.incoming-end{background:#ef5350;box-shadow:0 12px 25px rgba(239,83,80,.28)}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #f8ce74;outline-offset:3px}
+.enter{animation:enter .5s ease both}.enter-delay{animation-delay:.18s}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.app-shell{padding:.9rem}.main-layout{min-height:auto;grid-template-columns:minmax(0,30rem);gap:1rem}.directory-panel{order:-1;padding:1.2rem}.directory-list{max-height:20rem}}
+@media(max-width:370px){.phone-frame{padding:1rem .85rem}.dial-key{aspect-ratio:1/.62}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+  <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js" type="text/javascript"></script>
+  
+  
+  
+ </head>
+ <body data-template-id="__page-root" style="background: linear-gradient(145deg, rgb(11, 20, 40), rgb(20, 39, 68), rgb(18, 61, 66));">
+  <div class="app-shell">
+   <section id="incoming-call" class="incoming-call hidden" role="dialog" aria-modal="true" aria-labelledby="incoming-selected-name">
+    <div class="incoming-card">
+     <header class="w-full space-y-4">
+      <p data-template-id="incoming-kicker" class="canva-text font-semibold uppercase tracking-[0.22em]" style="color: rgb(185, 181, 255); font-weight: 600; font-style: normal; font-size: 12px;">GELEN ARAMA</p>
+      <h2 id="incoming-selected-name" class="incoming-name"></h2>
+      <p id="incoming-detail" class="text-sm text-[#b7b5d6]"></p>
+      <p id="incoming-duration" class="text-sm font-medium text-emerald-100" aria-live="off">00:00</p>
+     </header>
+     <div id="incoming-keypad-panel" class="incoming-keypad-panel hidden" aria-label="Arama tuş takımı">
+      <div id="incoming-keypad-display" class="incoming-keypad-display" aria-live="polite"></div>
+      <div id="incoming-keypad-grid" class="incoming-keypad-grid">
+       <button type="button" class="incoming-keypad-key" data-incoming-value="1">1</button><button type="button" class="incoming-keypad-key" data-incoming-value="2">2</button><button type="button" class="incoming-keypad-key" data-incoming-value="3">3</button><button type="button" class="incoming-keypad-key" data-incoming-value="4">4</button><button type="button" class="incoming-keypad-key" data-incoming-value="5">5</button><button type="button" class="incoming-keypad-key" data-incoming-value="6">6</button><button type="button" class="incoming-keypad-key" data-incoming-value="7">7</button><button type="button" class="incoming-keypad-key" data-incoming-value="8">8</button><button type="button" class="incoming-keypad-key" data-incoming-value="9">9</button><button type="button" class="incoming-keypad-key" data-incoming-value="*">*</button><button type="button" class="incoming-keypad-key" data-incoming-value="0">0</button><button type="button" class="incoming-keypad-key" data-incoming-value="#">#</button>
+      </div>
+     </div>
+     <div class="incoming-actions">
+      <button id="incoming-audio" type="button" data-template-id="incoming-audio" class="canva-button incoming-action" aria-pressed="false" style="background: rgb(85, 91, 99); color: rgb(255, 255, 255);"><i data-lucide="volume-2" aria-hidden="true"></i><span data-template-id="incoming-audio-label" class="canva-text incoming-action-label" style="color: rgb(214, 216, 223); font-weight: 400; font-style: normal; font-size: 10px;">Ses</span></button> <button id="incoming-facetime" type="button" data-template-id="incoming-facetime" class="canva-button incoming-action" style="background: rgb(85, 91, 99); color: rgb(255, 255, 255);"><i data-lucide="video" aria-hidden="true"></i><span data-template-id="incoming-facetime-label" class="canva-text incoming-action-label" style="color: rgb(214, 216, 223); font-weight: 400; font-style: normal; font-size: 10px;">FaceTime</span></button> <button id="incoming-mute" type="button" data-template-id="incoming-mute" class="canva-button incoming-action" aria-pressed="false" style="background: rgb(85, 91, 99); color: rgb(255, 255, 255);"><i data-lucide="mic-off" aria-hidden="true"></i><span data-template-id="incoming-mute-label" class="canva-text incoming-action-label" style="color: rgb(214, 216, 223); font-weight: 400; font-style: normal; font-size: 10px;">Sessiz</span></button> <button id="incoming-add" type="button" data-template-id="incoming-add" class="canva-button incoming-action" style="background: rgb(85, 91, 99); color: rgb(255, 255, 255);"><i data-lucide="user-plus" aria-hidden="true"></i><span data-template-id="incoming-add-label" class="canva-text incoming-action-label" style="color: rgb(214, 216, 223); font-weight: 400; font-style: normal; font-size: 10px;">Kişi ekle</span></button> <button id="incoming-keypad" type="button" data-template-id="incoming-keypad" class="canva-button incoming-action" aria-pressed="false" style="background: rgb(85, 91, 99); color: rgb(255, 255, 255);"><i data-lucide="grid-3x3" aria-hidden="true"></i><span data-template-id="incoming-keypad-label" class="canva-text incoming-action-label" style="color: rgb(214, 216, 223); font-weight: 400; font-style: normal; font-size: 10px;">Tuş takımı</span></button> <button id="incoming-end" type="button" data-template-id="incoming-end" class="canva-button incoming-action incoming-end" style="background: rgb(239, 83, 80); color: rgb(255, 255, 255);"><i data-lucide="phone-off" aria-hidden="true"></i><span data-template-id="incoming-end-label" class="canva-text incoming-action-label" style="color: rgb(255, 248, 243); font-weight: 400; font-style: normal; font-size: 10px;">Bitir</span></button>
+     </div>
+    </div>
+   </section>
+   <main class="main-layout" aria-labelledby="app-heading">
+    <section class="phone-frame glass-panel rounded-[1.9rem] enter" aria-label="Telefon arama ekranı">
+     <header class="flex items-center justify-between pb-6">
+      <div class="flex items-center gap-3"><span class="status-dot" aria-hidden="true"></span><span class="text-xs font-medium tracking-[0.16em] text-slate-300">TEKNOCELL · 5G</span>
+      </div>
+      <div class="flex items-center gap-3 text-slate-300" aria-label="Telefon durumu"><i data-lucide="signal" aria-hidden="true"></i><i data-lucide="wifi" aria-hidden="true"></i><i data-lucide="battery-medium" aria-hidden="true"></i><span id="turkey-clock" class="text-xs font-medium text-slate-300" aria-label="Türkiye saati"></span><button id="sound-toggle" type="button" class="rounded-lg p-1.5 transition hover:bg-white/10" aria-label="Tuş seslerini kapat" title="Tuş seslerini kapat" aria-pressed="true"><i data-lucide="volume-2" aria-hidden="true"></i></button>
+      </div>
+     </header>
+     <section class="mb-5">
+      <p data-template-id="app-kicker" class="canva-text mb-1 font-semibold uppercase tracking-[0.22em]" style="color: rgb(151, 243, 207); font-weight: 700; font-style: normal; font-size: 12px;">bağlantı merkezi</p>
+      <h1 id="app-heading" data-template-id="app-title" class="canva-text font-semibold" style="color: rgb(246, 244, 238); font-weight: 700; font-style: normal; font-size: 32px;">Arama yap</h1>
+     </section>
+     <section class="rounded-[1.65rem] border border-white/10 bg-white/[0.045] p-5" aria-label="Arama numarası">
+      <div class="flex items-start justify-between gap-4">
+       <div class="min-w-0 flex-1">
+        <p id="call-status" class="mb-2 text-xs font-medium tracking-[0.12em] text-slate-400" aria-live="polite">NUMARA GİRİN</p>
+        <div id="number-display" class="number-display flex items-center text-3xl font-medium text-stone-100" tabindex="0" role="textbox" aria-label="Girilen numara" aria-live="polite">
+         —
+        </div>
+       </div><button id="backspace-button" type="button" class="mt-6 rounded-xl p-3 text-slate-300 hover:bg-white/10" aria-label="Son karakteri sil"><i data-lucide="delete" aria-hidden="true"></i></button>
+      </div>
+      <div id="active-call-details" class="hidden items-center gap-3 border-t border-white/10 pt-4"><span class="h-2.5 w-2.5 rounded-full bg-emerald-300" aria-hidden="true"></span><span id="call-timer" class="text-sm text-emerald-100">00:00</span><span class="text-sm text-slate-400">arama süresi</span>
+      </div>
+     </section>
+     <section class="mt-5" aria-label="Telefon tuş takımı">
+      <div id="dial-pad" class="grid grid-cols-3 gap-2.5">
+       <button type="button" class="dial-key rounded-2xl" data-value="1"><span data-template-id="key-1" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">1</span><span class="dial-subtext block"></span></button> <button type="button" class="dial-key rounded-2xl" data-value="2"><span data-template-id="key-2" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">2</span><span class="dial-subtext block">ABC</span></button> <button type="button" class="dial-key rounded-2xl" data-value="3"><span data-template-id="key-3" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">3</span><span class="dial-subtext block">DEF</span></button> <button type="button" class="dial-key rounded-2xl" data-value="4"><span data-template-id="key-4" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">4</span><span class="dial-subtext block">GHI</span></button> <button type="button" class="dial-key rounded-2xl" data-value="5"><span data-template-id="key-5" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">5</span><span class="dial-subtext block">JKL</span></button> <button type="button" class="dial-key rounded-2xl" data-value="6"><span data-template-id="key-6" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">6</span><span class="dial-subtext block">MNO</span></button> <button type="button" class="dial-key rounded-2xl" data-value="7"><span data-template-id="key-7" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">7</span><span class="dial-subtext block">PQRS</span></button> <button type="button" class="dial-key rounded-2xl" data-value="8"><span data-template-id="key-8" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">8</span><span class="dial-subtext block">TUV</span></button> <button type="button" class="dial-key rounded-2xl" data-value="9"><span data-template-id="key-9" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">9</span><span class="dial-subtext block">WXYZ</span></button> <button type="button" class="dial-key rounded-2xl" data-value="*"><span data-template-id="key-star" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">*</span><span class="dial-subtext block"></span></button> <button type="button" class="dial-key rounded-2xl" data-value="0"><span data-template-id="key-0" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">0</span><span class="dial-subtext block">+</span></button> <button type="button" class="dial-key rounded-2xl" data-value="#"><span data-template-id="key-hash" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">#</span><span class="dial-subtext block"></span></button>
+      </div>
+      <div class="mt-4 flex justify-center">
+       <button id="call-button" type="button" data-template-id="call-button" class="canva-button call-button flex min-w-44 items-center justify-center gap-2 rounded-2xl px-6 py-4 font-bold" style="background: rgb(151, 243, 207); color: rgb(16, 42, 53);"><i data-lucide="phone-call" aria-hidden="true"></i><span id="call-button-label" data-template-id="call-button-label" class="canva-text" style="color: rgb(16, 42, 53); font-weight: 700; font-style: normal; font-size: 16px;">Ara</span></button> <button id="end-button" type="button" data-template-id="end-button" class="canva-button end-button hidden min-w-44 items-center justify-center gap-2 rounded-2xl px-6 py-4 font-bold" style="background: rgb(255, 118, 95); color: rgb(255, 248, 243);"><i data-lucide="phone-off" aria-hidden="true"></i><span data-template-id="end-button-label" class="canva-text" style="color: rgb(255, 248, 243); font-weight: 700; font-style: normal; font-size: 16px;">Aramayı bitir</span></button>
+      </div>
+     </section>
+     <footer class="pt-5 text-center">
+      <p data-template-id="footer-note" class="canva-text" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 12px;">Güvenli bağlantı · Türkiye</p>
+     </footer>
+    </section>
+    <aside data-template-id="directory-panel" class="canva-panel directory-panel glass-panel enter enter-delay" aria-labelledby="directory-heading" style="background: rgb(23, 35, 61);">
+     <header class="mb-5 flex items-start justify-between gap-4">
+      <div>
+       <p data-template-id="directory-kicker" class="canva-text font-bold uppercase tracking-[0.18em]" style="color: rgb(151, 243, 207); font-weight: 700; font-style: normal; font-size: 11px;">hızlı erişim</p>
+       <h2 id="directory-heading" data-template-id="directory-title" class="canva-text mt-1 font-semibold" style="color: rgb(246, 244, 238); font-weight: 700; font-style: normal; font-size: 28px;">Rehber</h2>
+      </div><span class="rounded-xl border border-emerald-200/10 bg-emerald-200/10 p-2.5 text-emerald-100" aria-hidden="true"><i data-lucide="contact-round"></i></span>
+     </header>
+     <div class="mb-4 flex gap-2" role="tablist"><button id="contacts-tab" type="button" role="tab" aria-selected="true" class="flex-1 rounded-xl px-3 py-2 text-sm font-semibold" style="background:#97f3cf;color:#102a35">Rehber</button> <button id="history-tab" type="button" role="tab" aria-selected="false" class="flex-1 rounded-xl px-3 py-2 text-sm font-semibold" style="background:rgba(255,255,255,.08);color:#f6f4ee">Son aramalar</button>
+     </div>
+     <div id="history-view" class="hidden">
+      <div class="mb-2 flex justify-end">
+       <button id="clear-history" type="button" class="rounded-lg px-3 py-1 text-xs text-slate-300 hover:bg-white/10">Temizle</button>
+      </div>
+      <div id="history-list" class="directory-list space-y-2.5"></div>
+     </div>
+     <div id="directory-view">
+      <div class="mb-4"><label for="directory-search" class="sr-only">İsim ara</label><input id="directory-search" type="search" data-template-id="directory-search" class="canva-input w-full rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3 text-stone-100 placeholder:text-slate-400 outline-none focus:border-emerald-200/50" autocomplete="off" placeholder="İsim ara" style="color: rgb(246, 244, 238); font-weight: 400; font-style: normal; font-size: 14px;">
+      </div>
+      <nav id="directory-list" class="directory-list space-y-2.5" aria-label="Hızlı arama rehberi">
+       <section class="book-group" aria-label="Aşk-ı Memnu">
+        <h3 data-template-id="ask-i-memnu-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Aşk-ı Memnu</h3>
+        <div id="legacy-ask" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Kara Kitap">
+        <h3 data-template-id="kara-kitap-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Kara Kitap</h3>
+        <div id="legacy-kara" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Mai ve Siyah">
+        <h3 data-template-id="mai-ve-siyah-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Mai ve Siyah</h3>
+        <div id="legacy-mai" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Huzur">
+        <h3 data-template-id="huzur-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Huzur</h3>
+        <div id="legacy-huzur" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="İnce Memed">
+        <h3 data-template-id="ince-memed-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">İnce Memed</h3>
+        <div id="legacy-ince" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Sefiller">
+        <h3 data-template-id="sefiller-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Sefiller</h3>
+        <div class="space-y-2.5">
+         <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1792"><span class="person-avatar" aria-hidden="true">E</span><span class="min-w-0 flex-1"><span data-template-id="sefiller-enjolras-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Enjolras</span><span data-template-id="sefiller-enjolras-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1792</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1739"><span class="person-avatar" aria-hidden="true">P</span><span class="min-w-0 flex-1"><span data-template-id="sefiller-myriel-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Piskopos Myriel</span><span data-template-id="sefiller-myriel-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1739</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1815"><span class="person-avatar" aria-hidden="true">E</span><span class="min-w-0 flex-1"><span data-template-id="sefiller-eponine-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Eponine Thénardier</span><span data-template-id="sefiller-eponine-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1815</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1787"><span class="person-avatar" aria-hidden="true">T</span><span class="min-w-0 flex-1"><span data-template-id="sefiller-thenardier-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Thénardier</span><span data-template-id="sefiller-thenardier-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1787</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1830"><span class="person-avatar" aria-hidden="true">G</span><span class="min-w-0 flex-1"><span data-template-id="sefiller-gavroche-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Gavroche Thénardier</span><span data-template-id="sefiller-gavroche-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1830</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1783"><span class="person-avatar" aria-hidden="true">G</span><span class="min-w-0 flex-1"><span data-template-id="sefiller-georges-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Georges Pontmercy</span><span data-template-id="sefiller-georges-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1783</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1796"><span class="person-avatar" aria-hidden="true">F</span><span class="min-w-0 flex-1"><span data-template-id="sefiller-fantine-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Fantine</span><span data-template-id="sefiller-fantine-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1796</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1815"><span class="person-avatar" aria-hidden="true">C</span><span class="min-w-0 flex-1"><span data-template-id="sefiller-cosette-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Cosette</span><span data-template-id="sefiller-cosette-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1815</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1780"><span class="person-avatar" aria-hidden="true">J</span><span class="min-w-0 flex-1"><span data-template-id="sefiller-javert-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Javert</span><span data-template-id="sefiller-javert-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1780</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1769"><span class="person-avatar" aria-hidden="true">J</span><span class="min-w-0 flex-1"><span data-template-id="sefiller-valjean-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Jean Valjean</span><span data-template-id="sefiller-valjean-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1769</span></span><i data-lucide="phone" aria-hidden="true"></i></button>
+        </div>
+       </section>
+       <section class="book-group" aria-label="Beyaz Zambaklar Ülkesinde">
+        <h3 data-template-id="zambaklar-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Beyaz Zambaklar Ülkesinde</h3>
+        <div class="space-y-2.5">
+         <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1845"><span class="person-avatar" aria-hidden="true">T</span><span class="min-w-0 flex-1"><span data-template-id="zambaklar-thomas-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Thomas Gulbe</span><span data-template-id="zambaklar-thomas-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1845</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1820"><span class="person-avatar" aria-hidden="true">P</span><span class="min-w-0 flex-1"><span data-template-id="zambaklar-peder-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Peder Gulbe</span><span data-template-id="zambaklar-peder-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1820</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1850"><span class="person-avatar" aria-hidden="true">J</span><span class="min-w-0 flex-1"><span data-template-id="zambaklar-macdonald-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">John Macdonald</span><span data-template-id="zambaklar-macdonald-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1850</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1855"><span class="person-avatar" aria-hidden="true">K</span><span class="min-w-0 flex-1"><span data-template-id="zambaklar-karokep-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Karokep</span><span data-template-id="zambaklar-karokep-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1855</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1860"><span class="person-avatar" aria-hidden="true">J</span><span class="min-w-0 flex-1"><span data-template-id="zambaklar-jarvinen-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Jarvinen</span><span data-template-id="zambaklar-jarvinen-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1860</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1806"><span class="person-avatar" aria-hidden="true">J</span><span class="min-w-0 flex-1"><span data-template-id="zambaklar-snellman-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Johan Vilhelm Snellman</span><span data-template-id="zambaklar-snellman-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1806</span></span><i data-lucide="phone" aria-hidden="true"></i></button>
+        </div>
+       </section>
+       <section class="book-group" aria-label="Karamazov Kardeşler">
+        <h3 data-template-id="karamazov-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Karamazov Kardeşler</h3>
+        <div class="space-y-2.5">
+         <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1804"><span class="person-avatar" aria-hidden="true">F</span><span class="min-w-0 flex-1"><span data-template-id="karamazov-fyodor-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Fyodor Pavloviç Karamazov</span><span data-template-id="karamazov-fyodor-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1804</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1828"><span class="person-avatar" aria-hidden="true">D</span><span class="min-w-0 flex-1"><span data-template-id="karamazov-dmitri-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Dmitri Fyodoroviç Karamazov</span><span data-template-id="karamazov-dmitri-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1828</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1842"><span class="person-avatar" aria-hidden="true">İ</span><span class="min-w-0 flex-1"><span data-template-id="karamazov-ivan-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">İvan Fyodoroviç Karamazov</span><span data-template-id="karamazov-ivan-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1842</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1860"><span class="person-avatar" aria-hidden="true">A</span><span class="min-w-0 flex-1"><span data-template-id="karamazov-aleksey-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Aleksey Fyodoroviç Karamazov</span><span data-template-id="karamazov-aleksey-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1860</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1845"><span class="person-avatar" aria-hidden="true">P</span><span class="min-w-0 flex-1"><span data-template-id="karamazov-pavel-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Pavel Fyodoroviç Smerdyakov</span><span data-template-id="karamazov-pavel-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1845</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1797"><span class="person-avatar" aria-hidden="true">P</span><span class="min-w-0 flex-1"><span data-template-id="karamazov-zosima-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Peder Zosima</span><span data-template-id="karamazov-zosima-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1797</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1848"><span class="person-avatar" aria-hidden="true">K</span><span class="min-w-0 flex-1"><span data-template-id="karamazov-katerina-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Katerina İvanovna Verkhovtseva</span><span data-template-id="karamazov-katerina-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1848</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1851"><span class="person-avatar" aria-hidden="true">A</span><span class="min-w-0 flex-1"><span data-template-id="karamazov-agrafena-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Agrafena Aleksandrovna Svetlova</span><span data-template-id="karamazov-agrafena-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1851</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1815"><span class="person-avatar" aria-hidden="true">K</span><span class="min-w-0 flex-1"><span data-template-id="karamazov-snegiryov-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Kaptan Snegiryov</span><span data-template-id="karamazov-snegiryov-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1815</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1861"><span class="person-avatar" aria-hidden="true">M</span><span class="min-w-0 flex-1"><span data-template-id="karamazov-rakitin-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Mihail Rakitin</span><span data-template-id="karamazov-rakitin-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1861</span></span><i data-lucide="phone" aria-hidden="true"></i></button>
+        </div>
+       </section>
+       <section class="book-group" aria-label="Kumarbaz">
+        <h3 data-template-id="kumarbaz-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Kumarbaz</h3>
+        <div class="space-y-2.5">
+         <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1840"><span class="person-avatar" aria-hidden="true">A</span><span class="min-w-0 flex-1"><span data-template-id="kumarbaz-aleksey-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Aleksey İvanoviç</span><span data-template-id="kumarbaz-aleksey-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1840</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1845"><span class="person-avatar" aria-hidden="true">P</span><span class="min-w-0 flex-1"><span data-template-id="kumarbaz-polina-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Polina Aleksandrovna</span><span data-template-id="kumarbaz-polina-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1845</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1800"><span class="person-avatar" aria-hidden="true">G</span><span class="min-w-0 flex-1"><span data-template-id="kumarbaz-general-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">General Zagoryanski</span><span data-template-id="kumarbaz-general-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1800</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1780"><span class="person-avatar" aria-hidden="true">A</span><span class="min-w-0 flex-1"><span data-template-id="kumarbaz-antonida-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Antonida Vasilyevna Taraseviçeva</span><span data-template-id="kumarbaz-antonida-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1780</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1843"><span class="person-avatar" aria-hidden="true">M</span><span class="min-w-0 flex-1"><span data-template-id="kumarbaz-blanche-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Matmazel Blanche de Cominges</span><span data-template-id="kumarbaz-blanche-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1843</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1835"><span class="person-avatar" aria-hidden="true">F</span><span class="min-w-0 flex-1"><span data-template-id="kumarbaz-grieux-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Fransız De Grieux</span><span data-template-id="kumarbaz-grieux-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1835</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1838"><span class="person-avatar" aria-hidden="true">B</span><span class="min-w-0 flex-1"><span data-template-id="kumarbaz-astley-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Bay Astley</span><span data-template-id="kumarbaz-astley-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1838</span></span><i data-lucide="phone" aria-hidden="true"></i></button>
+        </div>
+       </section>
+       <section class="book-group" aria-label="Budala">
+        <h3 data-template-id="budala-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Budala</h3>
+        <div class="space-y-2.5">
+         <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1842"><span class="person-avatar" aria-hidden="true">P</span><span class="min-w-0 flex-1"><span data-template-id="budala-miskin-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Prens Lev Nikolayeviç Mışkin</span><span data-template-id="budala-miskin-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1842</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1850"><span class="person-avatar" aria-hidden="true">N</span><span class="min-w-0 flex-1"><span data-template-id="budala-nastasya-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Nastasya Filippovna Baraşkova</span><span data-template-id="budala-nastasya-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1850</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1842"><span class="person-avatar" aria-hidden="true">P</span><span class="min-w-0 flex-1"><span data-template-id="budala-rogojin-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Parfyon Semyonoviç Rogojin</span><span data-template-id="budala-rogojin-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1842</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1853"><span class="person-avatar" aria-hidden="true">A</span><span class="min-w-0 flex-1"><span data-template-id="budala-aglaya-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Aglaya İvanovna Yepançina</span><span data-template-id="budala-aglaya-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1853</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1825"><span class="person-avatar" aria-hidden="true">G</span><span class="min-w-0 flex-1"><span data-template-id="budala-general-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">General İvan Fyodoroviç Yepançina</span><span data-template-id="budala-general-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1825</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1830"><span class="person-avatar" aria-hidden="true">L</span><span class="min-w-0 flex-1"><span data-template-id="budala-lizaveta-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Lizaveta Prokofyevna Yepançina</span><span data-template-id="budala-lizaveta-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1830</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1843"><span class="person-avatar" aria-hidden="true">G</span><span class="min-w-0 flex-1"><span data-template-id="budala-gavrila-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Gavrila Ardalionoviç İvolgin</span><span data-template-id="budala-gavrila-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1843</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1860"><span class="person-avatar" aria-hidden="true">İ</span><span class="min-w-0 flex-1"><span data-template-id="budala-ippolit-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">İppolit Terentyev</span><span data-template-id="budala-ippolit-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1860</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1825"><span class="person-avatar" aria-hidden="true">L</span><span class="min-w-0 flex-1"><span data-template-id="budala-lebedev-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Lebedev</span><span data-template-id="budala-lebedev-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1825</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1815"><span class="person-avatar" aria-hidden="true">A</span><span class="min-w-0 flex-1"><span data-template-id="budala-totski-name" class="canva-text block font-semibold" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Afanasi İvanoviç Totski</span><span data-template-id="budala-totski-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1815</span></span><i data-lucide="phone" aria-hidden="true"></i></button>
+        </div>
+       </section>
+       <section class="book-group" aria-label="Efruz Bey">
+        <h3 data-template-id="efruz-bey-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Efruz Bey</h3>
+        <div class="space-y-2.5">
+         <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1888"><span class="person-avatar" aria-hidden="true">E</span><span class="min-w-0 flex-1"><span data-template-id="efruz-efruz-name" class="canva-text block font-semibold break-words" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Efruz Bey</span><span data-template-id="efruz-efruz-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1888</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1875"><span class="person-avatar" aria-hidden="true">L</span><span class="min-w-0 flex-1"><span data-template-id="efruz-lord-name" class="canva-text block font-semibold break-words" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Lord Johnson Shovat</span><span data-template-id="efruz-lord-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1875</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1865"><span class="person-avatar" aria-hidden="true">P</span><span class="min-w-0 flex-1"><span data-template-id="efruz-vershinker-name" class="canva-text block font-semibold break-words" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Prof. Verşinker</span><span data-template-id="efruz-vershinker-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1865</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1870"><span class="person-avatar" aria-hidden="true">A</span><span class="min-w-0 flex-1"><span data-template-id="efruz-ali-name" class="canva-text block font-semibold break-words" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Ali Rıza Efendi</span><span data-template-id="efruz-ali-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1870</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1868"><span class="person-avatar" aria-hidden="true">A</span><span class="min-w-0 flex-1"><span data-template-id="efruz-ahmet-name" class="canva-text block font-semibold break-words" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Ahmet Cevdet Bey</span><span data-template-id="efruz-ahmet-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1868</span></span><i data-lucide="phone" aria-hidden="true"></i></button> <button class="directory-person flex items-center gap-3 rounded-2xl p-3 text-left" type="button" data-number="1872"><span class="person-avatar" aria-hidden="true">N</span><span class="min-w-0 flex-1"><span data-template-id="efruz-nurettin-name" class="canva-text block font-semibold break-words" style="color: rgb(246, 244, 238); font-weight: 600; font-style: normal; font-size: 16px;">Nurettin Bey</span><span data-template-id="efruz-nurettin-number" class="canva-text block text-sm" style="color: rgb(174, 183, 200); font-weight: 400; font-style: normal; font-size: 14px;">1872</span></span><i data-lucide="phone" aria-hidden="true"></i></button>
+        </div>
+       </section>
+       <section class="book-group" aria-label="Suç ve Ceza">
+        <h3 data-template-id="suc-ve-ceza-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Suç ve Ceza</h3>
+        <div id="legacy-suc" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Sherlock Holmes">
+        <h3 data-template-id="sherlock-holmes-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Sherlock Holmes</h3>
+        <div id="legacy-sherlock" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Semerkant">
+        <h3 data-template-id="semerkant-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Semerkant</h3>
+        <div id="legacy-semerkant" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Dönüşüm">
+        <h3 data-template-id="donusum-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Dönüşüm</h3>
+        <div id="legacy-donusum" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Fareler ve İnsanlar">
+        <h3 data-template-id="fareler-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Fareler ve İnsanlar</h3>
+        <div id="legacy-fareler" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="İntibah">
+        <h3 data-template-id="intibah-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">İntibah</h3>
+        <div id="legacy-intibah" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Ateşten Gömlek">
+        <h3 data-template-id="atesten-gomlek-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Ateşten Gömlek</h3>
+        <div id="legacy-ates" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Geliştiriciler">
+        <h3 data-template-id="developers-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Geliştiriciler</h3>
+        <div id="legacy-developers" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Zehra">
+        <h3 data-template-id="zehra-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Zehra</h3>
+        <div id="legacy-zehra" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Eylül">
+        <h3 data-template-id="eylul-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Eylül</h3>
+        <div id="legacy-eylul" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Sinekli Bakkal">
+        <h3 data-template-id="sinekli-bakkal-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Sinekli Bakkal</h3>
+        <div id="legacy-sinekli" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Puslu Kıtalar Atlası">
+        <h3 data-template-id="puslu-kitaplar-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Puslu Kıtalar Atlası</h3>
+        <div id="legacy-puslu" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Aylak Adam">
+        <h3 data-template-id="aylak-adam-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Aylak Adam</h3>
+        <div id="legacy-aylak" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Saatleri Ayarlama Enstitüsü">
+        <h3 data-template-id="saatleri-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Saatleri Ayarlama Enstitüsü</h3>
+        <div id="legacy-saatleri" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Güneşi Uyandıralım">
+        <h3 data-template-id="gunesi-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Güneşi Uyandıralım</h3>
+        <div id="legacy-gunesi" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group" aria-label="Şeker Portakalı">
+        <h3 data-template-id="seker-portakali-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Şeker Portakalı</h3>
+        <div id="legacy-seker" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group appended-book" aria-label="Tutunamayanlar">
+        <h3 data-template-id="tutunamayanlar-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Tutunamayanlar</h3>
+        <div id="appended-tutunamayanlar" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group appended-book" aria-label="Kürk Mantolu Madonna">
+        <h3 data-template-id="kurk-mantolu-madonna-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Kürk Mantolu Madonna</h3>
+        <div id="appended-kurk-mantolu-madonna" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group appended-book" aria-label="Araba Sevdası">
+        <h3 data-template-id="araba-sevdasi-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Araba Sevdası</h3>
+        <div id="appended-araba-sevdasi" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group appended-book" aria-label="Yaban">
+        <h3 data-template-id="yaban-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Yaban</h3>
+        <div id="appended-yaban" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group appended-book" aria-label="Işık Bahçeleri">
+        <h3 data-template-id="isik-bahceleri-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Işık Bahçeleri</h3>
+        <div id="appended-isik-bahceleri" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group appended-book" aria-label="Harry Potter">
+        <h3 data-template-id="harry-potter-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Harry Potter</h3>
+        <div id="appended-harry-potter" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group appended-book" aria-label="Beyaz Diş">
+        <h3 data-template-id="beyaz-dis-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Beyaz Diş</h3>
+        <div id="appended-beyaz-dis" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group appended-book" aria-label="Hayvan Çiftliği">
+        <h3 data-template-id="hayvan-ciftligi-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Hayvan Çiftliği</h3>
+        <div id="appended-hayvan-ciftligi" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group appended-book" aria-label="1984">
+        <h3 data-template-id="1984-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">1984</h3>
+        <div id="appended-1984" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group appended-book" aria-label="Hababam Sınıfı">
+        <h3 data-template-id="hababam-sinifi-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Hababam Sınıfı</h3>
+        <div id="appended-hababam-sinifi" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group appended-book" aria-label="Kuyucaklı Yusuf">
+        <h3 data-template-id="kuyucakli-yusuf-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Kuyucaklı Yusuf</h3>
+        <div id="appended-kuyucakli-yusuf" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group appended-book" aria-label="Çalıkuşu">
+        <h3 data-template-id="calikusu-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Çalıkuşu</h3>
+        <div id="appended-calikusu" class="space-y-2.5"></div>
+       </section>
+       <section class="book-group appended-book" aria-label="Yaprak Dökümü">
+        <h3 data-template-id="yaprak-dokumu-heading" class="canva-text book-heading" style="color: rgb(151, 243, 207); font-weight: 400; font-style: normal; font-size: 19px;">Yaprak Dökümü</h3>
+        <div id="appended-yaprak-dokumu" class="space-y-2.5"></div>
+       </section>
+      </nav>
+     </div>
+    </aside>
+   </main>
+  </div>
+  <script>
+document.addEventListener("DOMContentLoaded",()=>{
+  const RING_DURATION_MS = 1500;
+  const $=id=>document.getElementById(id);
+  // Existing contacts retain their original display names and dialing values.
+  const legacy={
+    ask:[["Bihter Ziyagil","22"],["Behlül Haznedar","25"],["Adnan Ziyagil","50"],["Firdevs Yöreoğlu","45"],["Nihal Ziyagil","18"],["Beşir Elçi","20"],["Mademoiselle de Courton","40"],["Peyker Yöreoğlu Önal","21"],["Bülent Ziyagil","12"],["Nihat Önal","30"]],
+    kara:[["Galip","33"],["Celal GALİP","58"],["Rüya","31"],["Vasıf","48"],["Aladdin","62"],["İskender","53"]],
+    mai:[["Ahmet Cemil","28"],["Hüseyin Nazmi","23"],["Lamia","17"],["İkbal","19"],["Sabiha Hanım","47"],["Sait Vehbi Efendi","37"],["Raci Efendi","36"],["Ali Şekip","39"]],
+    huzur:[["Mümtaz","1910"],["Nuran","1911"],["İhsan","1894"],["Suad","1906"],["Fahir","1906"],["Macide","1900"],["Fatma","1933"],["Yaşar","1910"]],
+    ince:[["İnce Memed","16"],["Hatçe","24"],["Abdi Ağa","60"],["Değirmenci Süleyman","65"],["Döne","51"],["Koca Ahmet","65"],["Asım Çavuş","41"],["Ali Safa Bey","46"],["Iraz","42"],["Topal Ali","49"]],
+    developers:[["Yakup ÖGEN","05377069257"],["Ali Cem AYDINCI","1903"],["Özgür ALAN","05510015973"]],
+    suc:[["Rodion Romanoviç Raskolnikov","1847"],["Sofya Semyonovna Marmeladova","1849"],["Porfiri Petroviç","1830"],["Arkadi İvanoviç Svidrigaylov","1828"],["Avdotya Romanovna Raskolnikova","1848"],["Dmitri Prokofyeviç Razumihin","1847"],["Semyon Zakharoviç Marmeladov","1826"],["Katerina İvanovna Marmeladova","1832"],["Pyotr Petroviç Lujin","1833"],["Alyona İvanovna","1806"],["Lizaveta İvanovna","1811"]],
+    sherlock:[["Sherlock Holmes","1854"],["Dr. John Watson","1852"],["Prof. James Moriarty","1836"],["Mycroft Holmes","1847"],["Bayan Hudson","1838"],["Irene Adler","1858"],["G. Lestrade","1850"],["Albay Sebastian Moran","1840"],["Baker Sokağı Çetesi","1880"],["Mary Morstan","1860"]],
+    semerkant:[["Ömer Hayyam","1048"],["Hasan Sabbah","1050"],["Nizamülmülk","1018"],["Cihan","1055"],["Benjamin O. Lesage","1872"],["Şirin","1875"],["Howard Baskerville","1885"]],
+    donusum:[["Gregor Samsa","1891"],["Bay Samsa","1858"],["Bayan Samsa","1864"],["Başmüdür","1870"],["Hizmetçi Kadın","1860"]],
+    fareler:[["George Milton","1906"],["Lennie Small","1904"],["Candy","1877"],["Curley","1910"],["Curley'in Karısı","1918"],["Slim","1900"],["Crooks","1898"],["Carlson","1902"]],
+    intibah:[["Ali Bey","1852"],["Mahpeyker","1850"],["Dilaşub","1855"],["Fatma Hanım","1830"],["Abdullah Efendi","1845"],["Mesut Efendi","1848"],["Anapa","1858"]],
+    ates:[["Ayşe","1898"],["Peyami","1895"],["Binbaşı İhsan","1890"],["Kezban","1902"],["Mehmet Çavuş","1892"]],
+    zehra:[["Zehra","1865"],["Suphi","1862"],["Sırrıcemal","1868"],["Ürani","1870"],["Şevket Efendi","1835"],["Muhsin","1860"],["Suphi'nin Annesi","1840"]],
+    eylul:[["Suat","1878"],["Necip","1875"],["Süreyya Bey","1872"],["Hacer","1850"],["Fatin Bey","1845"]],
+    sinekli:[["Rabia","1890"],["Peregrini","1885"],["Tevfik","1865"],["Emine","1870"],["İmam Hacı İlhami Efendi","1830"],["Vehbi Efendi","1845"],["Selim Paşa","1835"],["Hilmi","1892"]],
+    puslu:[["İhsan Oktay Anar","1960"],["Bünyamin","1600"],["Alibaz","1605"],["Hınzıryedi","1590"],["Zülfiyar","1610"],["Kubat","1595"],["Arap İhsan","1585"],["Vardapet","1580"]],
+    aylak:[["C.","1928"],["Maviş","1932"],["Güler","1930"],["Ayşe","1933"],["Zehracık","1945"],["Çıkın'ın Babası","1895"]],
+    saatleri:[["Hayri İrdal","1892"],["Halit Ayarcı","1890"],["Emine","1895"],["Pakize","1900"],["Zehra","1925"],["Muvakkıt Nuri Efendi","1855"],["Seyit Lütfullah","1870"],["Doktor Ramiz","1890"],["Şehzade","1880"],["Ahmet Zamanî","1650"]],
+    gunesi:[["Zeze","1922"],["Kurbağacık","1928"],["Maurice Chevalier","1888"],["Fayolle","1920"],["Evlat Edinen Anne ve Baba","1890"],["Dadı Doda","1875"]],
+    seker:[["Zeze","1921"],["Minguinho","1950"],["Manuel Valadares","1905"],["Luis","1925"],["Gloria","1918"],["Totoca","1915"],["Anne ve Baba","1895"],["Orivaldo","1912"],["Cecilia Paim","1922"]]
+  };
+  for(const [group,people] of Object.entries(legacy)){
+    const target=$("legacy-"+group);
+    for(const [name,value] of people){
+      const button=document.createElement("button");
+      button.type="button";button.className="directory-person flex items-center gap-3 rounded-2xl p-3 text-left";
+      button.dataset.number=value;button.dataset.contactName=name;
+      button.setAttribute("aria-label",name+" numarasını seç");
+      const avatar=document.createElement("span");avatar.className="person-avatar";avatar.setAttribute("aria-hidden","true");avatar.textContent=name[0];
+      const content=document.createElement("span");content.className="min-w-0 flex-1";
+      const title=document.createElement("span");title.className="block font-semibold break-words";title.textContent=name;
+      const number=document.createElement("span");number.className="block text-sm text-[#aeb7c8]";number.textContent=value;
+      content.append(title,number);
+      const phoneIcon=document.createElement("i");phoneIcon.setAttribute("data-lucide","phone");phoneIcon.setAttribute("aria-hidden","true");phoneIcon.className="shrink-0";
+      button.append(avatar,content,phoneIcon);
+      target.append(button);
+    }
+  }
+  if(window.lucide)lucide.createIcons();
+  const appended={
+    "isik-bahceleri":[["Mani","216"],["Pattig","190"],["Meryem","195"],["Sittai","170"],["Malkos","214"],["Ruhsal İkiz","228"],["Utakim","218"],["Şapur","215"],["Hürmüz","241"],["Behram","243"],["Kerdir","230"],["Denag","225"],["Kloe","220"],["Zenobya","240"]],
+    "tutunamayanlar":[["Selim Işık","1933"],["Turgut Özben","1934"],["Olric","1935"],["Nermin","1936"],["Metin Kutlu","1932"],["Süleyman Kutlu","1905"],["Günseli Ediz","1936"]],
+    "kurk-mantolu-madonna":[["Raif Efendi","1895"],["Maria Puder","1898"],["Genç Memur","1910"],["Raif Efendi'nin Ailesi","1870"]],
+    "araba-sevdasi":[["Bihruz Bey","1870"],["Keşfi Bey","1868"],["Periveş Hanım","1872"],["Çengi Meryem","1850"],["Mösyö Vani","1855"]],
+    "yaban":[["Ahmet Celal","1892"],["Mehmet Ali","1895"],["Emine","1898"],["Salih Ağa","1865"],["Şeyh Yusuf","1870"],["Bekir","1890"],["Zeynep Kadın","1875"]],
+    "harry-potter":[["Harry Potter","1980"],["Hermione Granger","1979"],["Ron Weasley","1980"],["Albus Dumbledore","1881"],["Severus Snape","1960"],["Minerva McGonagall","1935"],["Rubeus Hagrid","1928"],["Voldemort","1926"],["Bellatrix Lestrange","1951"],["Draco Malfoy","1980"],["Sirius Black","1959"],["Remus Lupin","1960"],["Neville Longbottom","1980"],["Luna Lovegood","1981"],["Dobby","1985"]],
+    "beyaz-dis":[["Beyaz Diş","1893"],["Tek Göz","1888"],["Kiche","1889"],["Lip-lip","1892"],["Gri Kunduz","1860"],["Güzel Smith","1865"],["Weedon Scott","1870"],["Matt","1872"],["Yargıç Scott","1845"],["Collie","1894"],["Jim Hall","1868"]],
+    "hayvan-ciftligi":[["Napoleon","1938"],["Snowball","1939"],["Boxer","1935"],["Koca Reis","1928"],["Squealer","1940"],["Benjamin","1910"],["Clover","1936"],["Bay Jones","1890"],["Moses","1925"],["Mollie","1941"]],
+    "1984":[["Winston Smith","1944"],["Julia","1958"],[["O'Brien","1935"]][0],["Büyük Birader","1900"],["Emmanuel Goldstein","1895"],["Parsons","1940"],["Syme","1945"]],
+    "hababam-sinifi":[["İnek Şaban","1935"],["Güdük Necmi","1936"],["Kel Mahmut","1905"],["Hafize Ana","1915"],["Sıfırcı Hamdi","1910"],["Damat Ferit","1934"],["Tulum Hayri","1933"],["Domdom Ali","1934"],["Hayta İsmail","1935"],["Badi Ekrem","1928"],["Akil Hoca","1900"],["Külyutmaz Necmi","1908"]],
+    "kuyucakli-yusuf":[["Yusuf","1900"],["Muazzez","1905"],["Kaymakam Selahattin Bey","1870"],["Şahende Hanım","1878"],["Şakir","1898"],["Hilmi Bey","1865"],["İzzet Bey","1880"]],
+    "calikusu":[["Feride","1898"],["Kamran","1894"],["Doktor Hayrullah Bey","1850"],["Munise","1908"],["Besime Hanım","1870"],["Seyfettin Bey","1865"],["Müjgan","1896"],["Münevver","1900"],["Neriman","1898"],["Hatice Hanım","1860"]],
+    "yaprak-dokumu":[["Ali Rıza Bey","1870"],["Hayriye Hanım","1878"],["Şevket Tekin","1900"],["Fikret Tekin","1902"],["Necla Tekin","1906"],["Leyla Tekin","1908"],["Ayşe Tekin","1918"],["Ferhunde","1902"],["Abdülvahap Bey","1860"],["Tahsin","1895"]]
+  };
+  for(const [group,people] of Object.entries(appended)){
+    const target=$("appended-"+group); people.forEach(([name,value])=>{const button=document.createElement("button");button.type="button";button.className="directory-person flex items-center gap-3 rounded-2xl p-3 text-left";button.dataset.number=value;button.dataset.contactName=name;button.setAttribute("aria-label",name+" numarasını seç");button.innerHTML='<span class="person-avatar" aria-hidden="true">'+name[0]+'</span><span class="min-w-0 flex-1"><span class="block font-semibold break-words">'+name+'</span><span class="block text-sm text-[#aeb7c8]">'+value+'</span></span><i data-lucide="phone" aria-hidden="true"></i>';target.append(button)});
+  }
+  if(window.lucide)lucide.createIcons();
+  const directory=$("directory-list");
+  // Keep the established unique data-number values and make every visible number match.
+  const protectedNumbers=new Set(["05377069257","1903","05510015973"]);
+  const usedNumbers=new Set(protectedNumbers);
+  const nextUniqueNumber=(original)=>{
+    const digits=String(original);
+    const width=digits.length;
+    let candidate=Number(digits);
+    do { candidate += 1; } while(usedNumbers.has(String(candidate)) || (width>1 && String(candidate).length!==width));
+    return String(candidate);
+  };
+  directory.querySelectorAll(".directory-person").forEach(button=>{
+    const original=button.dataset.number;
+    if(!usedNumbers.has(original)) usedNumbers.add(original);
+    else if(!protectedNumbers.has(original)) {
+      const replacement=nextUniqueNumber(original);
+      usedNumbers.add(replacement);
+      button.dataset.number=replacement;
+    }
+    const numberEl=button.querySelector('[data-template-id$="-number"]') || button.querySelector(".text-sm");
+    if(numberEl) numberEl.textContent=button.dataset.number;
+  });
+  // Re-sync the visible labels after editable static text is applied.
+  setTimeout(()=>directory.querySelectorAll(".directory-person").forEach(button=>{
+    const numberEl=button.querySelector('[data-template-id$="-number"]') || button.querySelector(".text-sm");
+    if(numberEl) numberEl.textContent=button.dataset.number;
+  }),0);
+  if(window.lucide)lucide.createIcons();
+  // Keep every book block in the requested Turkish alphabetical order.
+  const orderedBookHeadings=["developers-heading","araba-sevdasi-heading","ask-i-memnu-heading","atesten-gomlek-heading","aylak-adam-heading","beyaz-dis-heading","zambaklar-heading","budala-heading","calikusu-heading","donusum-heading","efruz-bey-heading","eylul-heading","fareler-heading","gunesi-heading","hababam-sinifi-heading","harry-potter-heading","hayvan-ciftligi-heading","huzur-heading","isik-bahceleri-heading","ince-memed-heading","intibah-heading","kara-kitap-heading","karamazov-heading","kumarbaz-heading","kuyucakli-yusuf-heading","kurk-mantolu-madonna-heading","mai-ve-siyah-heading","puslu-kitaplar-heading","saatleri-heading","sefiller-heading","semerkant-heading","sherlock-holmes-heading","sinekli-bakkal-heading","suc-ve-ceza-heading","seker-portakali-heading","tutunamayanlar-heading","yaban-heading","yaprak-dokumu-heading","zehra-heading"];
+  orderedBookHeadings.forEach(id=>{
+    const heading=directory.querySelector(`[data-template-id="${id}"]`);
+    if(heading)directory.append(heading.closest(".book-group"));
+  });
+  const search=$("directory-search"),display=$("number-display"),status=$("call-status"),overlay=$("incoming-call");
+  let soundEnabled=true, audioContext=null;
+  const dtmfRows={"1":697,"2":697,"3":697,"4":770,"5":770,"6":770,"7":852,"8":852,"9":852,"*":941,"0":941,"#":941};
+  const dtmfCols={"1":1209,"4":1209,"7":1209,"*":1209,"2":1336,"5":1336,"8":1336,"0":1336,"3":1477,"6":1477,"9":1477,"#":1477};
+  function getAudioContext(){
+    if(!soundEnabled)return null;
+    try{
+      if(!audioContext)audioContext=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioContext.state==="suspended")audioContext.resume().catch(()=>{});
+      return audioContext;
+    }catch(error){return null}
+  }
+  function playTone(frequencies,duration,gainLevel){
+    const context=getAudioContext(); if(!context)return;
+    try{
+      const now=context.currentTime, gain=context.createGain();
+      gain.gain.setValueAtTime(gainLevel,now);gain.gain.linearRampToValueAtTime(0,now+duration);
+      gain.connect(context.destination);
+      frequencies.forEach(frequency=>{const oscillator=context.createOscillator();oscillator.type="sine";oscillator.frequency.value=frequency;oscillator.connect(gain);oscillator.start(now);oscillator.stop(now+duration+0.01)});
+    }catch(error){}
+  }
+  function playDtmf(value){if(dtmfRows[value]&&dtmfCols[value])playTone([dtmfRows[value],dtmfCols[value]],.12,.12)}
+  function playBackspaceTone(){playTone([400],.05,.07)}
+  const soundToggle=$("sound-toggle");
+  soundToggle.addEventListener("click",()=>{
+    soundEnabled=!soundEnabled;soundToggle.setAttribute("aria-pressed",String(soundEnabled));
+    soundToggle.setAttribute("aria-label",soundEnabled?"Tuş seslerini kapat":"Tuş seslerini aç");soundToggle.title=soundEnabled?"Tuş seslerini kapat":"Tuş seslerini aç";
+    soundToggle.innerHTML=`<i data-lucide="${soundEnabled?"volume-2":"volume-x"}" aria-hidden="true"></i>`;
+    if(window.lucide)lucide.createIcons();
+  });
+  const contacts=[...directory.querySelectorAll(".directory-person")];
+  const byNumber=new Map();
+  contacts.forEach(button=>{
+    const name=button.dataset.contactName||button.querySelector('[data-template-id$="-name"]').textContent.trim();
+    if(!byNumber.has(button.dataset.number))byNumber.set(button.dataset.number,name);
+  });
+  let number="",selectedName="",seconds=0,interval=null,ordinaryCall=false,ringTimer=null,ringOscillator=null,ringGain=null,connectedToneTimer=null,connectedToneToken=0;
+  const time=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+  function stopOutgoingRing(){
+    clearTimeout(ringTimer);ringTimer=null;
+    try{
+      if(ringGain&&ringOscillator){const now=ringGain.context.currentTime;ringGain.gain.cancelScheduledValues(now);ringGain.gain.setValueAtTime(ringGain.gain.value,now);ringGain.gain.linearRampToValueAtTime(0,now+.12);ringOscillator.stop(now+.13)}
+    }catch(error){}
+    ringOscillator=null;ringGain=null;
+  }
+  function startOutgoingRing(){
+    if(!soundEnabled)return;
+    try{
+      const context=getAudioContext();if(!context)return;
+      ringGain=context.createGain();ringGain.gain.setValueAtTime(0,context.currentTime);ringGain.gain.linearRampToValueAtTime(.12,context.currentTime+.08);ringGain.connect(context.destination);
+      ringOscillator=context.createOscillator();ringOscillator.type="sine";ringOscillator.frequency.value=425;ringOscillator.connect(ringGain);ringOscillator.start();
+    }catch(error){ringOscillator=null;ringGain=null}
+  }
+  function playConnectedTone(){
+    if(!soundEnabled)return;
+    const token=++connectedToneToken;
+    clearTimeout(connectedToneTimer);
+    const bursts=[[25,.9],[25,.9],[15,.6]];
+    let offset=0;
+    bursts.forEach(([duration,gainLevel],index)=>{
+      connectedToneTimer=setTimeout(()=>{
+        if(token!==connectedToneToken||!soundEnabled)return;
+        try{
+          const context=getAudioContext();if(!context)return;
+          const sampleRate=context.sampleRate,sampleCount=Math.max(1,Math.floor(sampleRate*duration/1000));
+          const buffer=context.createBuffer(1,sampleCount,sampleRate),data=buffer.getChannelData(0);
+          for(let i=0;i<sampleCount;i++)data[i]=Math.random()*2-1;
+          const source=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain(),boost=context.createGain(),compressor=context.createDynamicsCompressor(),now=context.currentTime;
+          source.buffer=buffer;filter.type="bandpass";filter.frequency.value=1800;filter.Q.value=.8;
+          gain.gain.setValueAtTime(gainLevel,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration/1000);
+          boost.gain.value=2.5;compressor.threshold.value=-10;compressor.ratio.value=12;compressor.attack.value=.003;compressor.release.value=.1;
+          source.connect(filter);filter.connect(gain);gain.connect(boost);boost.connect(compressor);compressor.connect(context.destination);source.start(now);source.stop(now+duration/1000+.002);
+        }catch(error){}
+      },offset);
+      offset+=duration+(index===0?60:index===1?90:0);
+    });
+  }
+  function cancelConnectedTone(){connectedToneToken++;clearTimeout(connectedToneTimer);connectedToneTimer=null}
+  const BUSY_DURATION_MS=3000;
+  let busyOscillator=null,busyGain=null;
+  function playBusyTone(){
+    if(!soundEnabled)return;
+    try{
+      const context=getAudioContext();if(!context)return;
+      const now=context.currentTime;
+      busyGain=context.createGain();busyGain.connect(context.destination);
+      busyOscillator=context.createOscillator();busyOscillator.type="sine";busyOscillator.frequency.value=425;busyOscillator.connect(busyGain);
+      const g=busyGain.gain;
+      for(let t=0;t<BUSY_DURATION_MS/1000;t++){
+        g.setValueAtTime(0,now+t);
+        g.linearRampToValueAtTime(.12,now+t+.02);
+        g.setValueAtTime(.12,now+t+.45);
+        g.linearRampToValueAtTime(0,now+t+.5);
+      }
+      busyOscillator.start(now);busyOscillator.stop(now+BUSY_DURATION_MS/1000);
+    }catch(error){busyOscillator=null;busyGain=null}
+  }
+  function stopBusyTone(){
+    try{
+      if(busyGain&&busyOscillator){const now=busyGain.context.currentTime;busyGain.gain.cancelScheduledValues(now);busyGain.gain.setValueAtTime(0,now);busyOscillator.stop(now+.01)}
+    }catch(error){}
+    busyOscillator=null;busyGain=null;
+  }
+  function startUnreachable(){
+    status.textContent="ARADIĞINIZ NUMARAYA ŞU ANDA ULAŞILAMIYOR";
+    $("call-button-label").textContent="Ulaşılamıyor";
+    playBusyTone();
+    ringTimer=setTimeout(()=>$ ("end-button").click(),BUSY_DURATION_MS);
+  }
+  function finishOutgoingRing(){
+    const name=selectedName||byNumber.get(number);stopOutgoingRing();if(!name){startUnreachable();return}playConnectedTone();
+    $("dial-pad").classList.remove("pointer-events-none","opacity-60");$("backspace-button").disabled=false;
+    $("call-button").disabled=false;$("call-button-label").textContent="Ara";
+    $("call-button").classList.add("hidden");$("end-button").classList.replace("hidden","flex");
+    if(name){
+      $("incoming-selected-name").textContent=name;$("incoming-detail").textContent="Mobil arama · "+number;$("incoming-duration").textContent="00:00";overlay.classList.remove("hidden");$("end-button").classList.replace("flex","hidden");$("incoming-end").focus();interval=setInterval(()=>$("incoming-duration").textContent=time(++seconds),1000);
+    }else{
+      ordinaryCall=true;status.textContent="ARANIYOR";$("active-call-details").classList.replace("hidden","flex");$("call-timer").textContent="00:00";interval=setInterval(()=>$("call-timer").textContent=time(++seconds),1000);
+    }
+  }
+  function formatNumber(value){
+    if(!/^0\d*$/.test(value))return value;
+    return [value.slice(0,4),value.slice(4,7),value.slice(7,9),value.slice(9)].filter(Boolean).join(" ");
+  }
+  function render(){display.textContent=number?formatNumber(number):"—"}
+  function stopTimer(){clearInterval(interval);interval=null}
+  function hideCall(record=true){if(!overlay.classList.contains("hidden"))recordCall(number,selectedName||byNumber.get(number)||"",seconds,"completed");
+    cancelConnectedTone();stopTimer();stopOutgoingRing();clearTimeout(ringTimer);ringTimer=null;overlay.classList.add("hidden");$("incoming-duration").textContent="00:00";
+    document.querySelectorAll(".incoming-action.is-active").forEach(b=>{b.classList.remove("is-active");b.setAttribute("aria-pressed","false")});
+    incomingKeypadPanel.classList.add("hidden");incomingKeypadDisplay.textContent="";incomingKeypadValues="";
+    $("dial-pad").classList.remove("pointer-events-none","opacity-60");$("backspace-button").disabled=false;
+    $("call-button").classList.remove("hidden");$("call-button").disabled=false;$("call-button-label").textContent="Ara";
+    $("end-button").classList.replace("flex","hidden");$("call-button").focus();
+  }
+  function dial(value){if(ordinaryCall||ringTimer||!overlay.classList.contains("hidden")||number.length>=18)return;playDtmf(value);number+=value;selectedName="";render();status.textContent="ARANACAK NUMARA"}
+  function erase(){if(ordinaryCall||ringTimer||!overlay.classList.contains("hidden"))return;if(number)playBackspaceTone();number=number.slice(0,-1);selectedName="";render();status.textContent=number?"ARANACAK NUMARA":"NUMARA GİRİN"}
+  directory.addEventListener("click",e=>{
+    const person=e.target.closest(".directory-person");
+    if(!person||ordinaryCall||ringTimer||!overlay.classList.contains("hidden"))return;
+    number=person.dataset.number;
+    selectedName=person.dataset.contactName||person.querySelector('[data-template-id$="-name"]').textContent.trim();
+    render();status.textContent="REHBERDEN SEÇİLDİ";
+    startCall();
+  });
+  $("dial-pad").addEventListener("click",e=>{const key=e.target.closest("[data-value]");if(key)dial(key.dataset.value)});
+  $("backspace-button").addEventListener("click",erase);
+  let hold; $("backspace-button").addEventListener("pointerdown",()=>{hold=setTimeout(()=>{if(!ordinaryCall&&overlay.classList.contains("hidden")){number="";selectedName="";render();status.textContent="NUMARA TEMİZLENDİ"}},650)});
+  ["pointerup","pointerleave","pointercancel"].forEach(name=>$("backspace-button").addEventListener(name,()=>clearTimeout(hold)));
+  function startCall(){
+    if(ordinaryCall||ringTimer||!overlay.classList.contains("hidden"))return;
+    if(!number){status.textContent="ÖNCE BİR NUMARA GİRİN";return}
+    stopTimer();seconds=0;status.textContent="ARANIYOR…";
+    $("call-button-label").textContent="Aranıyor…";$("call-button").disabled=true;
+    $("end-button").classList.replace("hidden","flex");$("end-button").focus();
+    $("dial-pad").classList.add("pointer-events-none","opacity-60");$("backspace-button").disabled=true;
+    startOutgoingRing();ringTimer=setTimeout(finishOutgoingRing,RING_DURATION_MS);
+    return;
+    const name=selectedName||byNumber.get(number);
+    if(name){
+      $("incoming-selected-name").textContent=name;
+      $("incoming-detail").textContent="Mobil arama · "+number;
+      $("incoming-duration").textContent="00:00";
+      overlay.classList.remove("hidden");
+      $("incoming-end").focus();
+      interval=setInterval(()=>$("incoming-duration").textContent=time(++seconds),1000);
+    }else{
+      ordinaryCall=true;status.textContent="ARANIYOR";
+      $("active-call-details").classList.replace("hidden","flex");
+      $("call-button").classList.add("hidden");$("end-button").classList.replace("hidden","flex");
+      $("call-timer").textContent="00:00";
+      interval=setInterval(()=>$("call-timer").textContent=time(++seconds),1000);
+    }
+  }
+  $("call-button").addEventListener("click",startCall);
+  $("incoming-end").addEventListener("click",hideCall);
+  $("end-button").addEventListener("click",()=>{stopBusyTone();if(ringTimer)recordCall(number,selectedName||byNumber.get(number)||"",0,"cancelled");else if(ordinaryCall)recordCall(number,"",seconds,"completed");
+    cancelConnectedTone();
+    if(ringTimer){stopOutgoingRing();clearTimeout(ringTimer);ringTimer=null;$("dial-pad").classList.remove("pointer-events-none","opacity-60");$("backspace-button").disabled=false;$("end-button").classList.replace("flex","hidden");$("call-button").classList.remove("hidden");$("call-button").disabled=false;$("call-button-label").textContent="Ara";status.textContent="NUMARA GİRİN";number="";selectedName="";render();return}
+    stopTimer();ordinaryCall=false;number="";selectedName="";render();
+    $("active-call-details").classList.replace("flex","hidden");
+    $("end-button").classList.replace("flex","hidden");
+    $("call-button").classList.remove("hidden");status.textContent="NUMARA GİRİN";
+  });
+  ["incoming-audio","incoming-mute"].forEach(id=>$(id).addEventListener("click",()=>{
+    const button=$(id),active=button.classList.toggle("is-active");button.setAttribute("aria-pressed",String(active));
+  }));
+  $("incoming-facetime").addEventListener("click",()=>{$("incoming-facetime").classList.toggle("is-active")});
+  $("incoming-add").addEventListener("click",()=>{$("incoming-add").classList.toggle("is-active")});
+  const incomingKeypadPanel=$("incoming-keypad-panel"),incomingKeypadDisplay=$("incoming-keypad-display");
+  let incomingKeypadValues="";
+  $("incoming-keypad").addEventListener("click",()=>{ $("incoming-keypad").classList.toggle("is-active"); });
+  $("incoming-keypad-grid").addEventListener("click",event=>{
+    const key=event.target.closest("[data-incoming-value]");
+    if(!key)return;
+    const value=key.dataset.incomingValue;
+    incomingKeypadValues+=value;
+    incomingKeypadDisplay.textContent=incomingKeypadValues;
+    playDtmf(value);
+  });
+  search.addEventListener("input",()=>{
+    const query=search.value.trim().toLocaleLowerCase("tr-TR");
+    directory.querySelectorAll(".book-group").forEach(group=>{
+      let count=0;
+      group.querySelectorAll(".directory-person").forEach(person=>{
+        const name=person.dataset.contactName||person.querySelector('[data-template-id$="-name"]').textContent;
+        const match=!query||(name+" "+person.dataset.number).toLocaleLowerCase("tr-TR").includes(query);
+        person.classList.toggle("hidden",!match);if(match)count++;
+      });
+      group.classList.toggle("hidden",count===0);
+    });
+  });
+  document.addEventListener("keydown",e=>{
+    if(e.target===search)return;
+    if(!overlay.classList.contains("hidden")){if(e.key==="Escape"){e.preventDefault();hideCall()}return}
+    if(/^[0-9*#]$/.test(e.key)){e.preventDefault();dial(e.key)}
+    else if(e.key==="Backspace"){e.preventDefault();erase()}
+    else if(e.key==="Delete"){e.preventDefault();if(!ordinaryCall){number="";selectedName="";render();status.textContent="NUMARA GİRİN"}}
+    else if(e.key==="Enter"&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();startCall()}
+  });
+  const HISTORY_KEY="callHistoryV1";
+  let callHistory=[];
+  try{const saved=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");if(Array.isArray(saved))callHistory=saved.slice(0,30)}catch(error){}
+  function saveCallHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(callHistory))}catch(error){}}
+  const istanbulDay=d=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul"}).format(d);
+  function formatHistoryDate(ts){
+    const d=new Date(ts);
+    const t=new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit",hour12:false}).format(d);
+    const day=istanbulDay(d),today=istanbulDay(new Date()),yest=istanbulDay(new Date(Date.now()-86400000));
+    if(day===today)return t;
+    if(day===yest)return "Dün "+t;
+    return new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"short"}).format(d);
+  }
+  function renderHistory(){
+    const list=$("history-list");
+    list.textContent="";
+    if(!callHistory.length){
+      const empty=document.createElement("p");
+      empty.className="py-6 text-center text-sm text-slate-400";
+      empty.textContent="Henüz arama yok";
+      list.append(empty);
+      return;
+    }
+    callHistory.forEach(item=>{
+      const row=document.createElement("button");
+      row.type="button";
+      row.className="history-row w-full rounded-2xl border border-white/10 bg-white/[0.055] p-3 text-left";
+      row.dataset.rawNumber=item.rawNumber;
+      row.dataset.contactName=item.contactName||"";
+      const top=document.createElement("span");
+      top.className="flex items-center justify-between gap-2";
+      const title=document.createElement("span");
+      title.className="min-w-0 break-words font-semibold";
+      title.style.color="#f6f4ee";
+      title.textContent=item.contactName||formatNumber(item.rawNumber);
+      const icon=document.createElement("i");
+      icon.setAttribute("data-lucide",item.status==="cancelled"?"phone-missed":"phone-outgoing");
+      icon.setAttribute("aria-hidden","true");
+      icon.className="shrink-0 "+(item.status==="cancelled"?"text-red-400":"text-emerald-200");
+      top.append(title,icon);
+      const info=document.createElement("span");
+      info.className="block text-sm";
+      info.style.color="#aeb7c8";
+      info.textContent=formatNumber(item.rawNumber)+" · "+formatHistoryDate(item.timestamp)+" · "+time(item.durationSeconds||0);
+      row.append(top,info);
+      list.append(row);
+    });
+    if(window.lucide)lucide.createIcons();
+  }
+  function recordCall(rawNumber,contactName,durationSeconds,callStatus){
+    if(!rawNumber)return;
+    callHistory.unshift({rawNumber:rawNumber,contactName:contactName||"",timestamp:Date.now(),durationSeconds:durationSeconds||0,status:callStatus});
+    callHistory=callHistory.slice(0,30);
+    saveCallHistory();
+    if(!$("history-view").classList.contains("hidden"))renderHistory();
+  }
+  function showTab(name){
+    const isHistory=name==="history";
+    $("history-view").classList.toggle("hidden",!isHistory);
+    $("directory-view").classList.toggle("hidden",isHistory);
+    const on="background:#97f3cf;color:#102a35",off="background:rgba(255,255,255,.08);color:#f6f4ee";
+    $("contacts-tab").style.cssText=isHistory?off:on;
+    $("history-tab").style.cssText=isHistory?on:off;
+    $("contacts-tab").setAttribute("aria-selected",String(!isHistory));
+    $("history-tab").setAttribute("aria-selected",String(isHistory));
+    if(isHistory)renderHistory();
+  }
+  $("contacts-tab").addEventListener("click",()=>showTab("contacts"));
+  $("history-tab").addEventListener("click",()=>showTab("history"));
+  $("clear-history").addEventListener("click",()=>{callHistory=[];try{localStorage.removeItem(HISTORY_KEY)}catch(error){}renderHistory()});
+  $("history-list").addEventListener("click",e=>{
+    const row=e.target.closest(".history-row");
+    if(!row||ordinaryCall||ringTimer||!overlay.classList.contains("hidden"))return;
+    number=row.dataset.rawNumber;
+    selectedName=row.dataset.contactName||"";
+    render();
+    startCall();
+  });
+  const turkeyClockElement=$("turkey-clock");
+  const updateTurkeyClock=()=>{turkeyClockElement.textContent=new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())};
+  updateTurkeyClock();
+  const turkeyClockNow=new Date();
+  const turkeyClockDelay=(60-turkeyClockNow.getSeconds())*1000-turkeyClockNow.getMilliseconds();
+  const turkeyClockTimeout=setTimeout(()=>{updateTurkeyClock();setInterval(updateTurkeyClock,60000)},Math.max(1,turkeyClockDelay));
+});
+</script>
+ 
+<!--
+  SESLİ ARAMA EKLENTİSİ (ElevenLabs Agents)
+  Nereye: Canva kodunda en alttaki 
+<button id="uno-btn" type="button" style="position:fixed;top:8px;right:8px;z-index:99999;padding:8px 12px;border-radius:10px;border:0;background:#97f3cf;color:#102a35;font:600 13px system-ui;cursor:pointer">Uno LCD'ye bağlan</button>
+<script>
+/* ---- Arduino Uno LCD köprüsü (Web Serial) ---- */
+(function(){
+  const btn=document.getElementById("uno-btn");
+  const el=id=>document.getElementById(id);
+  let writer=null,last="";
+  const MAP={"ı":"i","İ":"I","ş":"s","Ş":"S","ğ":"g","Ğ":"G","ü":"u","Ü":"U","ö":"o","Ö":"O","ç":"c","Ç":"C","—":"","…":"..."};
+  const fold=t=>(t||"").replace(/[ıİşŞğĞüÜöÖçÇ—…]/g,c=>MAP[c]).replace(/[^\x20-\x7E]/g,"").replace(/\s+/g," ").trim().slice(0,60);
+  const txt=id=>{const e=el(id);return e?e.textContent.trim():""};
+  function nameOf(n){
+    const k=(n||"").replace(/\s/g,"");
+    if(!k) return "";
+    for(const p of document.querySelectorAll(".directory-person")){
+      if((p.dataset.number||"").replace(/\s/g,"")===k){
+        const e=p.querySelector('[data-template-id$="-name"]');
+        return p.dataset.contactName||(e?e.textContent.trim():"");
+      }
+    }
+    return "";
+  }
+  function compute(){
+    const raw=txt("number-display").replace("—","").trim();
+    const num=nameOf(raw)||raw;
+    const overlay=el("incoming-call");
+    const label=txt("call-button-label");
+    const ad=el("active-call-details");
+    if(overlay && !overlay.classList.contains("hidden"))
+      return [fold(txt("incoming-selected-name")),"Gorusme "+fold(txt("incoming-duration"))];
+    if(/Ulaşılamıyor/i.test(label)) return ["Ulasilamiyor",fold(num)];
+    if(/Aranıyor/i.test(label)) return ["Araniyor...",fold(num)];
+    if(ad && !ad.classList.contains("hidden")) return [fold(num),"Arama "+fold(txt("call-timer"))];
+    const st=txt("call-status");
+    if(/^ARANIYOR/i.test(st)) return ["Gorusme bitti",fold(num)];
+    return [fold(st),fold(num)];
+  }
+  async function tick(){
+    if(!writer) return;
+    const [a,b]=compute(), line=a+"|"+b+"\n";
+    if(line===last) return;
+    last=line;
+    try{await writer.write(new TextEncoder().encode(line))}catch(e){console.error(e);writer=null;btn.textContent="Uno LCD'ye bağlan"}
+  }
+  btn.addEventListener("click",async()=>{
+    if(!("serial" in navigator)){alert("Bu tarayıcı Web Serial desteklemiyor. Chrome veya Edge kullan.");return}
+    try{
+      const port=await navigator.serial.requestPort();
+      await port.open({baudRate:9600});
+      writer=port.writable.getWriter();
+      btn.textContent="Uno bağlanıyor…";
+      await new Promise(r=>setTimeout(r,2000)); // Uno USB açılınca yeniden başlar
+      last="";lastS="";btn.textContent="Uno bağlı ✓";
+    }catch(e){console.error(e);btn.textContent="Bağlanamadı, tekrar dene"}
+  });
+  setInterval(tick,250);
+})();
+</script>
+
+</body> etiketinin HEMEN ÜSTÜNE yapıştır.
+  Arayüze dokunmaz. Sadece "Gelen arama" ekranı açılınca karakterle sesli görüşmeyi başlatır,
+  ekran kapanınca (Bitir / Esc) görüşmeyi bitirir. "Sessiz" butonu mikrofonu gerçekten kapatır.
+  Agent ID'si girilmemiş kişiler eskisi gibi sessiz çalışır.
+-->
+<script>
+(function () {
+  // Rehberdeki adla BİREBİR aynı yaz -> ElevenLabs'teki agent ID'si (agent_ ile başlar)
+  const AGENTS = {
+    "Bihter Ziyagil": "agent_7701m5m0rm7retd81qwbx95h8h6x",
+    "Behlül Haznedar": "agent_8301m5m5k992fqmtzesr8cqq18y7",
+    "Adnan Ziyagil": "agent_5701m5m5zbx5f0zs8gxpdpe7ppfv",
+    "Firdevs Yöreoğlu": "agent_1901m5m62x5tfbw9egzahgp38xjc",
+    "Nihal Ziyagil": "agent_0701m5m66r8cfbdr1wqrh9j49fmz",
+    "Beşir Elçi": "agent_7501m5m6at1ye97tytj4wd2tvzjv",
+    "Mademoiselle de Courton": "agent_5901m5m6fxbnffaa332t3tk87g26",
+    "Peyker Yöreoğlu Önal": "agent_4501m5m6rd1tfqvrr86a3zx80xsd",
+    "Bülent Ziyagil": "agent_0501m5m6w8btf21be9vv308yt39n",
+    "Nihat Önal": "agent_8401m5maftfhfqcvsmjxr1bfb2kw"
+  };
+
+  const SDK_URL = "https://cdn.jsdelivr.net/npm/@elevenlabs/client/+esm";
+  let sdkPromise = null;
+  let conversation = null;
+  let starting = false;
+  let uygulananSes = 1;   // potansiyometre (0-1)
+  window.unoSetVolume = function (v) {
+    uygulananSes = v;
+    document.querySelectorAll("audio,video").forEach((a) => { try { a.volume = v; } catch (e) {} });
+    if (conversation) {
+      try { conversation.setVolume({ volume: v }); return true; } catch (e) { console.error(e); }
+    }
+    return false;
+  };
+  // görüşme sırasında ses ayarını düzenli olarak tekrar uygula (artırınca da geri gelsin)
+  setInterval(() => {
+    if (conversation && window.__potDok) { try { conversation.setVolume({ volume: uygulananSes }); } catch (e) {} }
+  }, 700);
+
+  const $ = (id) => document.getElementById(id);
+  const loadSdk = () => sdkPromise || (sdkPromise = import(SDK_URL));
+  const overlayOpen = () => !$("incoming-call").classList.contains("hidden");
+  const muteActive = () => $("incoming-mute").classList.contains("is-active");
+
+  let baseDetail = "";
+  function setStatus(text) {
+    const el = $("incoming-detail");
+    if (el) el.textContent = text ? baseDetail + " · " + text : baseDetail;
+  }
+
+  async function startAgent(name) {
+    const agentId = AGENTS[name];
+    if (!agentId || conversation || starting) return;
+    starting = true;
+    baseDetail = $("incoming-detail").textContent;
+    setStatus("bağlanıyor");
+    try {
+      if (!window.__micOk) { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); window.__micOk = true; window.__micStream = st; }
+      const { Conversation } = await loadSdk();
+      if (!overlayOpen()) return; // yüklenirken kapatıldıysa başlatma
+
+      const session = await Conversation.startSession({
+        agentId,
+        onConnect: () => setStatus("bağlandı"),
+        onModeChange: ({ mode }) => setStatus(mode === "speaking" ? "konuşuyor" : "dinliyor"),
+        onDisconnect: () => { conversation = null; },
+        onError: (err) => { console.error("ElevenLabs hata:", err); setStatus("bağlantı hatası"); }
+      });
+
+      if (!overlayOpen()) { await session.endSession(); return; } // bağlanırken kapatıldıysa
+      conversation = session;
+      try { session.setVolume({ volume: uygulananSes }); } catch (e) { console.error(e); }
+      if (muteActive()) setMute(true);
+    } catch (err) {
+      console.error(err);
+      const denied = err && (err.name === "NotAllowedError" || err.name === "SecurityError");
+      setStatus(denied ? "mikrofon izni yok" : "bağlantı kurulamadı");
+    } finally {
+      starting = false;
+    }
+  }
+
+  async function stopAgent() {
+    const c = conversation;
+    conversation = null;
+    if (c) { try { await c.endSession(); } catch (e) { console.error(e); } }
+  }
+
+  function setMute(muted) {
+    if (!conversation) return;
+    try { conversation.setMicMuted(muted); } catch (e) { console.error(e); }
+  }
+
+  function init() {
+    const overlay = $("incoming-call");
+    if (!overlay) return;
+
+    new MutationObserver(() => {
+      if (overlayOpen()) {
+        const name = ($("incoming-selected-name").textContent || "").trim();
+        startAgent(name);
+      } else {
+        stopAgent();
+      }
+    }).observe(overlay, { attributes: true, attributeFilter: ["class"] });
+
+    // Sayfanın kendi "Sessiz" kodu önce çalışır, sonra durumu okuyoruz
+    $("incoming-mute").addEventListener("click", () => setTimeout(() => setMute(muteActive()), 0));
+
+    window.addEventListener("beforeunload", stopAgent);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+
+
+<button id="uno-btn" type="button" style="position:fixed;top:8px;right:8px;z-index:99999;padding:8px 12px;border-radius:10px;border:0;background:#97f3cf;color:#102a35;font:600 13px system-ui;cursor:pointer">Uno LCD'ye bağlan</button>
+<script>
+/* ---- Arduino Uno LCD köprüsü (Web Serial) ---- */
+(function(){
+  const btn=document.getElementById("uno-btn");
+  const el=id=>document.getElementById(id);
+  let writer=null,last="";
+  const MAP={"ı":"i","İ":"I","ş":"s","Ş":"S","ğ":"g","Ğ":"G","ü":"u","Ü":"U","ö":"o","Ö":"O","ç":"c","Ç":"C","—":"","…":"..."};
+  const fold=t=>(t||"").replace(/[ıİşŞğĞüÜöÖçÇ—…]/g,c=>MAP[c]).replace(/[^\x20-\x7E]/g,"").replace(/\s+/g," ").trim().slice(0,60);
+  const txt=id=>{const e=el(id);return e?e.textContent.trim():""};
+  function nameOf(n){
+    const k=(n||"").replace(/\s/g,"");
+    if(!k) return "";
+    for(const p of document.querySelectorAll(".directory-person")){
+      if((p.dataset.number||"").replace(/\s/g,"")===k){
+        const e=p.querySelector('[data-template-id$="-name"]');
+        return p.dataset.contactName||(e?e.textContent.trim():"");
+      }
+    }
+    return "";
+  }
+  function compute(){
+    const raw=txt("number-display").replace("—","").trim();
+    const num=nameOf(raw)||raw;
+    const overlay=el("incoming-call");
+    const label=txt("call-button-label");
+    const ad=el("active-call-details");
+    if(overlay && !overlay.classList.contains("hidden"))
+      return [fold(txt("incoming-selected-name")),"Gorusme "+fold(txt("incoming-duration"))];
+    if(/Ulaşılamıyor/i.test(label)) return ["Ulasilamiyor",fold(num)];
+    if(/Aranıyor/i.test(label)) return ["Araniyor...",fold(num)];
+    if(ad && !ad.classList.contains("hidden")) return [fold(num),"Arama "+fold(txt("call-timer"))];
+    // joystickle rehberde / son aramalarda gezerken secili kisiyi LCD'de goster
+    const sec=document.querySelector(".directory-person.joy-sel,.history-row.joy-sel");
+    if(sec){
+      const ne=sec.querySelector('[data-template-id$="-name"]');
+      const nm=sec.dataset.contactName||(ne?ne.textContent.trim():"")||sec.dataset.rawNumber||"";
+      const no=sec.dataset.number||sec.dataset.rawNumber||"";
+      return [fold(nm),fold(no)];
+    }
+    const st=txt("call-status");
+    if(/^ARANIYOR/i.test(st)) return ["Gorusme bitti",fold(num)];
+    return [fold(st),fold(num)];
+  }
+  // Arama durumu (buzzer + LED'ler icin): idle / calling / connected / ended / failed
+  function aramaDurumu(){
+    const overlay=el("incoming-call");
+    const label=txt("call-button-label");
+    const ad=el("active-call-details");
+    if(overlay && !overlay.classList.contains("hidden")) return "connected";
+    if(/Ulaşılamıyor/i.test(label)) return "failed";
+    if(/Aranıyor/i.test(label)) return "calling";
+    if(ad && !ad.classList.contains("hidden")) return "connected";
+    if(/^ARANIYOR/i.test(txt("call-status"))) return "ended";
+    return "idle";
+  }
+  let lastS="";
+  async function tick(){
+    if(!writer) return;
+    const dur=aramaDurumu();
+    if(dur!==lastS){
+      lastS=dur;
+      if(window.unoBilgi)window.unoBilgi("arama",dur);
+      try{await writer.write(new TextEncoder().encode("S,"+dur+"\n"))}catch(e){console.error(e)}
+    }
+    const [a,b]=compute(), line=a+"|"+b+"\n";
+    if(line===last) return;
+    last=line;
+    try{await writer.write(new TextEncoder().encode(line))}catch(e){console.error(e);writer=null;btn.textContent="Uno LCD'ye bağlan"}
+  }
+  btn.addEventListener("click",async()=>{
+    if(!("serial" in navigator)){alert("Bu tarayıcı Web Serial desteklemiyor. Chrome veya Edge kullan.");return}
+    try{
+      const port=await navigator.serial.requestPort();
+      await port.open({baudRate:9600});
+      writer=port.writable.getWriter();
+      if(window.unoJoystickStart)window.unoJoystickStart(port);
+      btn.textContent="Uno bağlanıyor…";
+      await new Promise(r=>setTimeout(r,2000)); // Uno USB açılınca yeniden başlar
+      last="";lastS="";btn.textContent="Uno bağlı ✓";
+    }catch(e){console.error(e);btn.textContent="Bağlanamadı, tekrar dene"}
+  });
+  setInterval(tick,250);
+})();
+</script>
+
+
+<script>
+/* Arduino'dan gelen ses ve arama durumunu sag altta gosterir (kontrol icin) */
+(function(){
+  const v={ses:"-",arama:"-",tus:"-"};let el=null;
+  window.unoBilgi=function(k,x){
+    v[k]=x;
+    if(!el){el=document.createElement("div");el.id="uno-bilgi";
+      el.style.cssText="position:fixed;right:8px;bottom:8px;z-index:99998;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.7);color:#97f3cf;font:600 12px system-ui;pointer-events:none;white-space:pre";
+      document.body.appendChild(el)}
+    el.textContent="Ses: "+v.ses+"\nArama: "+v.arama+"\nSon tus: "+v.tus;
+  };
+})();
+</script>
+<!-- ===== JOYSTICK ile gezinme (Arduino Uno) =====
+     Fare imleci yok: secili tus vurgulanir, joystick tusun yerini degistirir, joystick butonu tiklar.
+     Uno LCD'ye baglan butonuna basinca Arduino'dan gelen "J,x,y,sw" satirlari okunur. -->
+<style id="joy-style">
+.joy-sel{outline:4px solid #f8ce74!important;outline-offset:3px!important;box-shadow:0 0 0 8px rgba(248,206,116,.28)!important}
+.joy-press{transform:scale(.94)!important}
+#joy-durum{position:fixed;left:8px;bottom:8px;z-index:99998;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.65);color:#f8ce74;font:600 12px system-ui;pointer-events:none}
+</style>
+<script>
+(function(){
+  /* ---- AYARLAR ---- */
+  const YER_DEGISTIR=true; // saga basinca yukari gidiyorsa (eksenler karisik) true yap
+  const TERS_X=true;       // sag/sol ters gidiyorsa true yap
+  const TERS_Y=false;      // yukari/asagi ters gidiyorsa true yap
+  const ESIK=0.45;         // joystick ne kadar itilince yon sayilsin (0-1)
+  const ILK_TEKRAR=380;    // basili tutunca ilk tekrar (ms)
+  const TEKRAR=170;        // sonraki tekrarlar (ms)
+  const UZUN_BASMA=650;    // silme tusunda uzun basma = hepsini sil (ms)
+  const DURUM_GOSTER=true; // sol altta joystick durumunu goster (sorun yoksa false yap)
+
+  const $=id=>document.getElementById(id);
+  let cx=512,cy=512,kal=0,sx=0,sy=0;       // joystick merkezi (ilk 20 olcumden ogrenilir)
+  let secili=null,yonOnce=null,yonZaman=0,yonTekrar=false;
+  let swOnce=1,swBasma=0,swHedef=null;
+
+  let durumEl=null;
+  function durum(m){
+    if(!DURUM_GOSTER)return;
+    if(!durumEl){durumEl=document.createElement("div");durumEl.id="joy-durum";document.body.appendChild(durumEl)}
+    durumEl.textContent=m;
+  }
+  function gorunur(el){
+    if(!el||el.disabled)return false;
+    const r=el.getBoundingClientRect();
+    if(r.width<2||r.height<2)return false;
+    const cs=getComputedStyle(el);
+    return cs.visibility!=="hidden"&&cs.pointerEvents!=="none"&&cs.display!=="none";
+  }
+  function overlayAcik(){const o=$("incoming-call");return !!o&&!o.classList.contains("hidden")}
+  function adaylar(){
+    const liste=overlayAcik()
+      ?[...$("incoming-call").querySelectorAll("button")]
+      :[...document.querySelectorAll("#dial-pad button,#backspace-button,#call-button,#end-button,#contacts-tab,#history-tab,#clear-history,#sound-toggle,.directory-person,.history-row")];
+    return liste.filter(gorunur);
+  }
+  const merkez=r=>({x:r.left+r.width/2,y:r.top+r.height/2});
+
+  // Verilen yone en uygun adayin sirasini dondurur (-1 = yok)
+  function enIyi(cur,merkezler,yon){
+    let best=-1,bestSkor=Infinity;
+    merkezler.forEach((c,i)=>{
+      const dx=c.x-cur.x,dy=c.y-cur.y;
+      let p,s;
+      if(yon==="sag"){p=dx;s=Math.abs(dy)}
+      else if(yon==="sol"){p=-dx;s=Math.abs(dy)}
+      else if(yon==="asagi"){p=dy;s=Math.abs(dx)}
+      else{p=-dy;s=Math.abs(dx)}
+      if(p<6||s>p*2)return;
+      const skor=p+2*s;
+      if(skor<bestSkor){bestSkor=skor;best=i}
+    });
+    return best;
+  }
+  window.__joyEnIyi=enIyi;
+
+  function isaretle(el){
+    if(secili)secili.classList.remove("joy-sel");
+    secili=el;
+    if(el){el.classList.add("joy-sel");try{el.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}}
+  }
+  function varsayilan(){
+    const sirali=overlayAcik()?["#incoming-end"]:['#dial-pad [data-value="5"]',"#end-button","#call-button"];
+    for(const s of sirali){const el=document.querySelector(s);if(gorunur(el)){isaretle(el);return}}
+  }
+  function ilerle(yon){
+    const liste=adaylar();
+    if(!secili||!liste.includes(secili)){varsayilan();return}
+    const cur=merkez(secili.getBoundingClientRect());
+    const idx=enIyi(cur,liste.map(e=>merkez(e.getBoundingClientRect())),yon);
+    if(idx>=0&&liste[idx]!==secili)isaretle(liste[idx]);
+  }
+  function tikla(el){
+    el.classList.add("joy-press");setTimeout(()=>el.classList.remove("joy-press"),130);
+    el.click();
+  }
+  function basildi(){
+    if(!secili||!gorunur(secili)){varsayilan();return}
+    swHedef=secili;swBasma=performance.now();
+    if(swHedef.id==="backspace-button")swHedef.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}));
+    else tikla(swHedef);
+  }
+  function birakildi(){
+    const h=swHedef;swHedef=null;
+    if(!h||h.id!=="backspace-button")return;
+    h.dispatchEvent(new PointerEvent("pointerup",{bubbles:true}));
+    if(performance.now()-swBasma<UZUN_BASMA)tikla(h);   // kisa basma = tek karakter sil
+  }
+
+  function joystick(x,y,sw){
+    if(kal<20){                                // merkezi ogren (joystick'e dokunma)
+      sx+=x;sy+=y;kal++;
+      durum("Joystick: merkez ayarlaniyor "+kal+"/20 (dokunma)");
+      if(kal===20){cx=sx/20;cy=sy/20;varsayilan()}
+      return;
+    }
+    durum("Joystick x="+x+" y="+y+" buton="+(sw===0?"BASILI":"-")+(secili?"":"  [secili tus yok]"));
+    // secili tus kaybolduysa (arama basladi/bitti vb.) yeniden sec
+    if(secili&&(!gorunur(secili)||overlayAcik()!==!!secili.closest("#incoming-call"))){isaretle(null);varsayilan()}
+    if(!secili)varsayilan();
+
+    let vx=(x-cx)/512,vy=(y-cy)/512;
+    if(YER_DEGISTIR){const t=vx;vx=vy;vy=t}
+    if(TERS_X)vx=-vx;
+    if(TERS_Y)vy=-vy;
+    const simdi=performance.now();
+    let yon=null;
+    if(Math.abs(vx)>=ESIK||Math.abs(vy)>=ESIK)
+      yon=Math.abs(vx)>Math.abs(vy)?(vx>0?"sag":"sol"):(vy>0?"asagi":"yukari");
+    if(yon){
+      if(yon!==yonOnce){yonOnce=yon;yonZaman=simdi;yonTekrar=false;ilerle(yon)}
+      else if(simdi-yonZaman>=(yonTekrar?TEKRAR:ILK_TEKRAR)){yonZaman=simdi;yonTekrar=true;ilerle(yon)}
+    }else yonOnce=null;
+
+    if(sw===0&&swOnce===1)basildi();
+    else if(sw===1&&swOnce===0)birakildi();
+    swOnce=sw;
+  }
+
+  // ---- TUS TAKIMI (Arduino "K,tus" gonderir) ----
+  // 0-9 * # = numara,  A = Ara/Bitir (# uzun),  B = sil (* uzun),  C = hepsini sil,  D = Bitir
+  function klavye(key){document.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}))}
+  function tusTakimi(t){
+    durum("Tus takimi: "+t);
+    if(/^[0-9*#]$/.test(t)){klavye(t);return}
+    if(t==="A"){                         // # uzun basma: Ara, arama suruyorsa Bitir
+      if(overlayAcik()){klavye("Escape");return}
+      const e=$("end-button");if(gorunur(e)){e.click();return}
+      const b=$("call-button");if(gorunur(b))b.click();return}
+    if(t==="B"){klavye("Backspace");return}
+    if(t==="C"){klavye("Delete");return}
+    if(t==="D"){
+      if(overlayAcik()){klavye("Escape");return}
+      const e=$("end-button");if(gorunur(e))e.click();
+    }
+  }
+
+  // Uno LCD koprusu baglaninca cagrilir: Arduino'dan gelen satirlari okur
+  window.unoJoystickStart=async function(port){
+    if(!port||!port.readable){durum("Joystick: port okunamiyor");return}
+    durum("Joystick: Arduino'dan veri bekleniyor...");
+    try{
+      const dec=new TextDecoderStream();
+      port.readable.pipeTo(dec.writable).catch(()=>{});
+      const reader=dec.readable.getReader();
+      let tampon="",sayac=0,veriGeldi=false;
+      setTimeout(()=>{if(!veriGeldi)durum("Joystick: Arduino'dan HIC veri gelmiyor. Arduino koduna joystick satirlarini ekle (ronaldo_lcd_joystick.ino).")},4000);
+      while(true){
+        const {value,done}=await reader.read();
+        if(done)break;
+        tampon+=value;veriGeldi=true;
+        if(tampon.length>2000)tampon=tampon.slice(-200);
+        let i;
+        while((i=tampon.indexOf("\n"))>=0){
+          const satir=tampon.slice(0,i).trim();tampon=tampon.slice(i+1);
+          if(!satir)continue;
+          if(/^K,/.test(satir)){if(window.unoBilgi)window.unoBilgi("tus",satir.slice(2).trim());tusTakimi(satir.slice(2).trim());continue}
+          if(/^P,/.test(satir)){const v=parseInt(satir.slice(2),10);if(!isNaN(v)){
+            if(window.__potIlk===undefined)window.__potIlk=v;
+            if(!window.__potDok&&Math.abs(v-window.__potIlk)>=4)window.__potDok=true;   // dugmeye dokunulunca devreye girer
+            let not;
+            if(!window.__potDok){not="(dugmeye dokunulmadi, ses %100)"}
+            else{const ok=window.unoSetVolume?window.unoSetVolume(Math.min(1,Math.max(0.1,v/100))):false;not=ok?"(gorusmeye uygulandi)":"(gorusme yok, aramada uygulanir)"}
+            if(window.unoBilgi)window.unoBilgi("ses",v+"% "+not)}continue}
+          // Desteklenen bicimler: "J,512,510,1"  |  "512,510,1"  |  "X:512 Y:510 SW:1"
+          const s=satir.replace(/^J\s*[,:]\s*/i,"");
+          const sayilar=s.match(/-?\d+/g);
+          if(sayilar&&sayilar.length===3){
+            joystick(+sayilar[0],+sayilar[1],+sayilar[2]?1:0);
+          }else{
+            sayac++;
+            if(kal<20||sayac%20===1)durum("Joystick verisi anlasilamadi. Arduino'dan gelen: \""+satir.slice(0,40)+"\"");
+          }
+        }
+      }
+    }catch(e){console.error("Joystick okuma durdu:",e);durum("Joystick okuma durdu: "+e.message)}
+  };
+})();
+</script>
+
+</body></html>
