@@ -934,10 +934,14 @@ document.addEventListener("DOMContentLoaded",()=>{
       const ne=sec.querySelector('[data-template-id$="-name"]');
       const nm=sec.dataset.contactName||(ne?ne.textContent.trim():"")||sec.dataset.rawNumber||"";
       const no=sec.dataset.number||sec.dataset.rawNumber||"";
-      return [fold(nm),fold(no)];
+      const yer=sec.classList.contains("history-row")?"Son aramalar":"Rehber";
+      return [yer+": "+fold(nm),fold(no)];
     }
     const st=txt("call-status");
     if(/^ARANIYOR/i.test(st)) return ["Gorusme bitti",fold(num)];
+    if(/REHBERDEN/i.test(st)) return ["Rehberden secildi",fold(num)];
+    if(/ARANACAK/i.test(st)) return [nameOf(raw)?"Rehberde kayitli":"Tusluyorsunuz",fold(num)];
+    if(/GİRİN/i.test(st)) return [/ÖNCE/i.test(st)?"Once numara girin":"Numara girin","veya rehberden sec"];
     return [fold(st),fold(num)];
   }
   // Arama durumu (buzzer + LED'ler icin): idle / calling / connected / ended / failed
