@@ -544,9 +544,18 @@ document.addEventListener("DOMContentLoaded",()=>{
     $("dial-pad").classList.remove("pointer-events-none","opacity-60");$("backspace-button").disabled=false;
     $("call-button").classList.remove("hidden");$("call-button").disabled=false;$("call-button-label").textContent="Ara";
     $("end-button").classList.replace("flex","hidden");$("call-button").focus();
+    status.textContent=BITTI_YAZI;clearTimeout(bitisTimer);bitisTimer=setTimeout(bitisTemizle,BITIS_BEKLE);
   }
-  function dial(value){if(ordinaryCall||ringTimer||!overlay.classList.contains("hidden")||number.length>=18)return;playDtmf(value);number+=value;selectedName="";render();status.textContent="ARANACAK NUMARA"}
-  function erase(){if(ordinaryCall||ringTimer||!overlay.classList.contains("hidden"))return;if(number)playBackspaceTone();number=number.slice(0,-1);selectedName="";render();status.textContent=number?"ARANACAK NUMARA":"NUMARA GİRİN"}
+  // Gorusme bitince numara kisa sure "GORUSME BITTI" ile kalir, sonra kendiliginden silinir
+  const BITTI_YAZI="GÖRÜŞME BİTTİ",BITIS_BEKLE=2500;   // bekleme suresi (ms)
+  let bitisTimer=null;
+  function bitisTemizle(){
+    clearTimeout(bitisTimer);bitisTimer=null;
+    if(status.textContent!==BITTI_YAZI)return;   // bu arada yeni arama basladiysa dokunma
+    number="";selectedName="";render();status.textContent="NUMARA GİRİN";
+  }
+  function dial(value){if(ordinaryCall||ringTimer||!overlay.classList.contains("hidden")||number.length>=18)return;bitisTemizle();playDtmf(value);number+=value;selectedName="";render();status.textContent="ARANACAK NUMARA"}
+  function erase(){if(ordinaryCall||ringTimer||!overlay.classList.contains("hidden"))return;bitisTemizle();if(number)playBackspaceTone();number=number.slice(0,-1);selectedName="";render();status.textContent=number?"ARANACAK NUMARA":"NUMARA GİRİN"}
   directory.addEventListener("click",e=>{
     const person=e.target.closest(".directory-person");
     if(!person||ordinaryCall||ringTimer||!overlay.classList.contains("hidden"))return;
@@ -588,7 +597,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   $("incoming-end").addEventListener("click",hideCall);
   $("end-button").addEventListener("click",()=>{stopBusyTone();if(ringTimer)recordCall(number,selectedName||byNumber.get(number)||"",0,"cancelled");else if(ordinaryCall)recordCall(number,"",seconds,"completed");
     cancelConnectedTone();
-    if(ringTimer){stopOutgoingRing();clearTimeout(ringTimer);ringTimer=null;$("dial-pad").classList.remove("pointer-events-none","opacity-60");$("backspace-button").disabled=false;$("end-button").classList.replace("flex","hidden");$("call-button").classList.remove("hidden");$("call-button").disabled=false;$("call-button-label").textContent="Ara";status.textContent="NUMARA GİRİN";number="";selectedName="";render();return}
+    if(ringTimer){stopOutgoingRing();clearTimeout(ringTimer);ringTimer=null;$("dial-pad").classList.remove("pointer-events-none","opacity-60");$("backspace-button").disabled=false;$("end-button").classList.replace("flex","hidden");$("call-button").classList.remove("hidden");$("call-button").disabled=false;$("call-button-label").textContent="Ara";status.textContent="NUMARA GİRİN";number="";selectedName="";render();if(window.__joyBasaDon)window.__joyBasaDon();return}
     stopTimer();ordinaryCall=false;number="";selectedName="";render();
     $("active-call-details").classList.replace("flex","hidden");
     $("end-button").classList.replace("flex","hidden");
@@ -938,7 +947,7 @@ document.addEventListener("DOMContentLoaded",()=>{
       return [yer+": "+fold(nm),fold(no)];
     }
     const st=txt("call-status");
-    if(/^ARANIYOR/i.test(st)) return ["Gorusme bitti",fold(num)];
+    if(/^(ARANIYOR|GÖRÜŞME BİTTİ)/i.test(st)) return ["Gorusme bitti",fold(num)];
     if(/REHBERDEN/i.test(st)) return ["Rehberden secildi",fold(num)];
     if(/ARANACAK/i.test(st)) return [nameOf(raw)?"Rehberde kayitli":"Tusluyorsunuz",fold(num)];
     if(/GİRİN/i.test(st)) return [/ÖNCE/i.test(st)?"Once numara girin":"Numara girin","veya rehberden sec"];
@@ -953,7 +962,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(/Ulaşılamıyor/i.test(label)) return "failed";
     if(/Aranıyor/i.test(label)) return "calling";
     if(ad && !ad.classList.contains("hidden")) return "connected";
-    if(/^ARANIYOR/i.test(txt("call-status"))) return "ended";
+    if(/^(ARANIYOR|GÖRÜŞME BİTTİ)/i.test(txt("call-status"))) return "ended";
     return "idle";
   }
   let lastS="";
@@ -1074,6 +1083,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     const sirali=overlayAcik()?["#incoming-end"]:['#dial-pad [data-value="5"]',"#end-button","#call-button"];
     for(const s of sirali){const el=document.querySelector(s);if(gorunur(el)){isaretle(el);return}}
   }
+  window.__joyBasaDon=()=>{if(secili)varsayilan()};   // ulasilamayan aramadan sonra LCD'de eski kisi kalmasin
   function ilerle(yon){
     const liste=adaylar();
     if(!secili||!liste.includes(secili)){varsayilan();return}
